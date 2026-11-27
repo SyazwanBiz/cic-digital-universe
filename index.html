@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CIC DIGITAL UNIVERSE — Knowledge Beyond Boundaries</title>
+
+  <!-- Google Fonts: Orbitron, Space Grotesk, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: '#050B18',
+            space: '#0B1930',
+            cyan: {
+              DEFAULT: '#00D9FF',
+              glow: 'rgba(0, 217, 255, 0.35)'
+            },
+            gold: {
+              DEFAULT: '#D8B46A',
+              light: '#EED49B',
+              glow: 'rgba(216, 180, 106, 0.35)'
+            },
+            ice: '#F4F7FC'
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            space: ['Space Grotesk', 'sans-serif'],
+            inter: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-navy: #050B18;
+      --bg-space: #0B1930;
+      --accent-cyan: #00D9FF;
+      --accent-gold: #D8B46A;
+      --text-white: #F4F7FC;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-navy);
+      color: var(--text-white);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(5, 11, 24, 0.9);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 217, 255, 0.3);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(216, 180, 106, 0.6);
+    }
+
+    /* Glassmorphism & Holographic Surfaces */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(11, 25, 48, 0.78), rgba(5, 11, 24, 0.88));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 217, 255, 0.18);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-gold {
+      background: linear-gradient(145deg, rgba(18, 30, 52, 0.82), rgba(5, 11, 24, 0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(216, 180, 106, 0.32);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(216, 180, 106, 0.08);
+    }
+
+    .holo-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(11, 25, 48, 0.85) 0%, rgba(5, 11, 24, 0.95) 100%);
+      border: 1px solid rgba(0, 217, 255, 0.16);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .holo-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(0, 217, 255, 0.1), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .holo-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(216, 180, 106, 0.55);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 217, 255, 0.14);
+    }
+
+    .holo-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Futuristic Glowing Buttons */
+    .btn-cyan {
+      background: linear-gradient(135deg, rgba(0, 217, 255, 0.2), rgba(0, 145, 255, 0.12));
+      border: 1px solid rgba(0, 217, 255, 0.65);
+      color: #F4F7FC;
+      box-shadow: 0 0 20px rgba(0, 217, 255, 0.22), inset 0 0 12px rgba(0, 217, 255, 0.15);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-cyan:hover {
+      background: linear-gradient(135deg, rgba(0, 217, 255, 0.38), rgba(0, 180, 255, 0.25));
+      border-color: #00D9FF;
+      box-shadow: 0 0 32px rgba(0, 217, 255, 0.48), inset 0 0 18px rgba(0, 217, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #D8B46A 0%, #B89146 100%);
+      border: 1px solid rgba(255, 236, 190, 0.6);
+      color: #050B18;
+      font-weight: 700;
+      box-shadow: 0 0 24px rgba(216, 180, 106, 0.32);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #E8C782 0%, #C9A052 100%);
+      box-shadow: 0 0 36px rgba(216, 180, 106, 0.58);
+      transform: translateY(-1px);
+    }
+
+    /* Subtle Islamic Geometric Grid Background for 2D / Overlay Panels */
+    .islamic-grid-bg {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 217, 255, 0.08) 0%, transparent 60%),
+        radial-gradient(circle at 85% 80%, rgba(216, 180, 106, 0.07) 0%, transparent 50%),
+        linear-gradient(rgba(0, 217, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 217, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* 3D Canvas Container */
+    #universe-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      touch-action: none;
+    }
+
+    /* Floating 3D Zone Beacons */
+    .zone-beacon {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      pointer-events: auto;
+      transition: opacity 0.3s ease, transform 0.2s ease;
+    }
+    .zone-beacon:hover {
+      transform: translate(-50%, -54%) scale(1.06);
+    }
+
+    /* Animations */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverseSlow {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-spin-slow { animation: spinSlow 24s linear infinite; }
+    .animate-spin-rev { animation: spinReverseSlow 32s linear infinite; }
+    .animate-pulse-glow { animation: pulseGlow 3.5s ease-in-out infinite; }
+    .animate-float { animation: floatSlow 5s ease-in-out infinite; }
+    .animate-panel-in { animation: fadeInScale 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Virtual Joystick */
+    #joystick-base {
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0, 217, 255, 0.12) 0%, rgba(5, 11, 24, 0.72) 100%);
+      border: 1.5px solid rgba(0, 217, 255, 0.4);
+      box-shadow: 0 0 24px rgba(0, 217, 255, 0.18);
+      position: relative;
+      touch-action: none;
+    }
+    #joystick-stick {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #00D9FF, #007799);
+      border: 1.5px solid #F4F7FC;
+      box-shadow: 0 0 16px rgba(0, 217, 255, 0.65);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* Text Selection inside inputs */
+    input, textarea, select {
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="bg-navy text-ice antialiased selection:bg-cyan/30 selection:text-white">
+
+  <!-- ==================== 1. ANIMATED LOADING SCREEN ==================== -->
+  <div id="loading-screen" class="fixed inset-0 z-[100] bg-navy flex flex-col items-center justify-center p-6 transition-opacity duration-700">
+    <div class="relative w-32 h-32 flex items-center justify-center mb-8">
+      <!-- Sacred Geometry Rub el Hizb Rotating Loader -->
+      <svg class="w-32 h-32 animate-spin-slow text-gold/80" viewBox="0 0 120 120" fill="none">
+        <rect x="24" y="24" width="72" height="72" stroke="currentColor" stroke-width="1.5" />
+        <rect x="24" y="24" width="72" height="72" transform="rotate(45 60 60)" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="60" cy="60" r="46" stroke="#00D9FF" stroke-width="1" stroke-dasharray="6 4" />
+      </svg>
+      <div class="absolute inset-0 flex items-center justify-center">
+        <div class="w-12 h-12 rounded-full bg-cyan/10 border border-cyan/50 flex items-center justify-center shadow-[0_0_25px_rgba(0,217,255,0.4)]">
+          <span class="font-orbitron font-bold text-sm tracking-widest text-gold">CIC</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center max-w-md">
+      <p class="font-orbitron text-xs tracking-[0.35em] text-cyan uppercase mb-2">CT ONE ISLAMIC CENTRE</p>
+      <h2 class="font-orbitron text-xl sm:text-2xl font-bold tracking-wider text-white mb-4">CIC DIGITAL UNIVERSE</h2>
+      <div class="w-64 sm:w-80 h-1.5 bg-space rounded-full overflow-hidden mx-auto border border-cyan/20">
+        <div id="loader-bar" class="h-full bg-gradient-to-r from-cyan via-gold to-cyan w-0 transition-all duration-300"></div>
+      </div>
+      <p id="loader-status" class="font-space text-xs text-ice/60 mt-3 tracking-widest uppercase">Synthesizing Sacred Geometry Architecture...</p>
+    </div>
+  </div>
+
+  <!-- ==================== 2. THREE.JS 3D UNIVERSE CANVAS ==================== -->
+  <canvas id="universe-canvas"></canvas>
+
+  <!-- 2D / Lite Mode Architectural Backdrop (Shown when 2D mode is toggled) -->
+  <div id="lite-2d-backdrop" class="hidden fixed inset-0 z-0 bg-navy islamic-grid-bg pointer-events-none">
+    <div class="absolute inset-0 bg-gradient-to-b from-navy/40 via-transparent to-navy"></div>
+  </div>
+
+  <!-- ==================== 3. TOP FLOATING GLASSMORPHIC NAVBAR ==================== -->
+  <header id="main-navbar" class="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
+    <nav class="max-w-7xl mx-auto glass-panel rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 pointer-events-auto">
+      <!-- Brand Identity -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-space to-navy border border-gold/50 flex items-center justify-center shadow-[0_0_16px_rgba(216,180,106,0.22)] group-hover:border-cyan transition-colors">
+          <svg class="w-6 h-6 text-gold group-hover:text-cyan transition-colors" viewBox="0 0 40 40" fill="none">
+            <rect x="9" y="9" width="22" height="22" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="20" cy="20" r="4" fill="#00D9FF"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-orbitron font-extrabold text-sm sm:text-base tracking-wider text-white">CIC</span>
+            <span class="hidden sm:inline-block text-[10px] font-orbitron px-1.5 py-0.5 rounded bg-cyan/15 text-cyan border border-cyan/30">UNIVERSE</span>
+          </div>
+          <p class="hidden md:block text-[10px] font-space tracking-[0.2em] text-gold uppercase">Knowledge Beyond Boundaries</p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Links -->
+      <div class="hidden lg:flex items-center gap-1 xl:gap-2">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-link px-3 py-1.5 rounded-lg font-space text-xs font-semibold tracking-wider text-ice/80 hover:text-cyan hover:bg-cyan/10 transition-all">HOME</button>
+        <button data-nav="explore" onclick="navigateTo('explore')" class="nav-link px-3 py-1.5 rounded-lg font-space text-xs font-semibold tracking-wider text-ice/80 hover:text-cyan hover:bg-cyan/10 transition-all">EXPLORE</button>
+        <button data-nav="marketplace" onclick="navigateTo('marketplace')" class="nav-link px-3 py-1.5 rounded-lg font-space text-xs font-semibold tracking-wider text-ice/80 hover:text-cyan hover:bg-cyan/10 transition-all">MARKETPLACE</button>
+        <button data-nav="learning" onclick="navigateTo('learning')" class="nav-link px-3 py-1.5 rounded-lg font-space text-xs font-semibold tracking-wider text-ice/80 hover:text-cyan hover:bg-cyan/10 transition-all">LEARNING HUB</button>
+        <button data-nav="library" onclick="navigateTo('library')" class="nav-link px-3 py-1.5 rounded-lg font-space text-xs font-semibold tracking-wider text-ice/80 hover:text-cyan hover:bg-cyan/10 transition-all">MY LIBRARY</button>
+        <button data-nav="about" onclick="navigateTo('about')" class="nav-link px-3 py-1.5 rounded-lg font-space text-xs font-semibold tracking-wider text-ice/80 hover:text-cyan hover:bg-cyan/10 transition-all">ABOUT CIC</button>
+      </div>
+
+      <!-- Utility Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- 3D / 2D Mode Toggle -->
+        <button id="mode-toggle-btn" onclick="toggleRenderMode()" title="Switch between 3D Universe & Lightweight 2D Mode" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-space/80 border border-cyan/30 text-[11px] font-orbitron text-cyan hover:bg-cyan/15 transition-all">
+          <i data-lucide="box" class="w-3.5 h-3.5"></i>
+          <span id="mode-toggle-label">3D ON</span>
+        </button>
+
+        <!-- Search Trigger -->
+        <button onclick="openSearchModal()" aria-label="Search" class="p-2 rounded-xl bg-space/70 border border-white/10 text-ice/80 hover:text-cyan hover:border-cyan/40 transition-all">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Admin Dashboard Trigger -->
+        <button onclick="navigateTo('admin')" title="Administrator Portal" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-space/70 border border-gold/30 text-gold hover:bg-gold/15 text-xs font-space font-medium transition-all">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>Admin</span>
+        </button>
+
+        <!-- Auth / Account Button -->
+        <button onclick="openAuthModal()" id="nav-auth-btn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-space/70 border border-white/10 hover:border-cyan/40 text-xs font-space text-ice transition-all">
+          <i data-lucide="user" class="w-3.5 h-3.5 text-cyan"></i>
+          <span id="nav-user-label" class="hidden sm:inline max-w-[90px] truncate">Sign In</span>
+        </button>
+
+        <!-- Shopping Cart Trigger -->
+        <button onclick="openCartDrawer()" aria-label="Shopping Cart" class="relative p-2 rounded-xl bg-gradient-to-br from-cyan/20 to-space border border-cyan/40 text-white hover:border-cyan transition-all">
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-cyan"></i>
+          <span id="cart-badge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold text-navy font-orbitron font-bold text-[10px] flex items-center justify-center shadow">0</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu()" aria-label="Menu" class="lg:hidden p-2 rounded-xl bg-space/70 border border-white/10 text-ice hover:text-cyan">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Dropdown -->
+    <div id="mobile-menu" class="hidden lg:hidden max-w-7xl mx-auto mt-2 glass-panel rounded-2xl p-4 pointer-events-auto animate-panel-in">
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button onclick="navigateTo('home'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-space/60 text-left font-space text-xs font-semibold tracking-wider text-ice hover:text-cyan border border-white/5">HOME</button>
+        <button onclick="navigateTo('explore'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-space/60 text-left font-space text-xs font-semibold tracking-wider text-cyan border border-cyan/20">3D UNIVERSE</button>
+        <button onclick="navigateTo('marketplace'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-space/60 text-left font-space text-xs font-semibold tracking-wider text-ice hover:text-cyan border border-white/5">MARKETPLACE</button>
+        <button onclick="navigateTo('learning'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-space/60 text-left font-space text-xs font-semibold tracking-wider text-ice hover:text-cyan border border-white/5">LEARNING HUB</button>
+        <button onclick="navigateTo('tadabbur'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-space/60 text-left font-space text-xs font-semibold tracking-wider text-gold border border-gold/20">QURAN & TADABBUR</button>
+        <button onclick="navigateTo('library'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-space/60 text-left font-space text-xs font-semibold tracking-wider text-ice hover:text-cyan border border-white/5">MY LIBRARY</button>
+        <button onclick="navigateTo('about'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-space/60 text-left font-space text-xs font-semibold tracking-wider text-ice hover:text-cyan border border-white/5">ABOUT CIC</button>
+        <button onclick="navigateTo('admin'); toggleMobileMenu()" class="p-2.5 rounded-xl bg-space/60 text-left font-space text-xs font-semibold tracking-wider text-gold border border-gold/20">ADMIN DASHBOARD</button>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-white/10">
+        <span class="text-xs text-ice/60 font-space">Graphics Engine Mode</span>
+        <button onclick="toggleRenderMode()" class="px-3 py-1 rounded-lg bg-cyan/15 border border-cyan/40 text-xs font-orbitron text-cyan">
+          <span id="mobile-mode-label">3D IMMERSIVE ACTIVE</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 4. HERO EXPERIENCE — THE GATEWAY ==================== -->
+  <section id="hero-gateway" class="fixed inset-0 z-20 flex flex-col items-center justify-center px-4 text-center pointer-events-none transition-all duration-700">
+    <!-- Subtle Cosmic Vignette -->
+    <div class="absolute inset-0 bg-radial from-transparent via-navy/25 to-navy/75 pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto flex flex-col items-center pointer-events-auto mt-10">
+      <!-- Top Emblem Pill -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-gold mb-6 animate-float">
+        <span class="w-2 h-2 rounded-full bg-cyan animate-ping"></span>
+        <span class="font-space text-[11px] sm:text-xs font-semibold tracking-[0.28em] text-gold-light uppercase">CIC — CT ONE ISLAMIC CENTRE</span>
+      </div>
+
+      <!-- Main Hero Title -->
+      <h1 class="font-orbitron font-black text-4xl sm:text-6xl md:text-7xl tracking-[0.14em] text-white drop-shadow-[0_0_35px_rgba(0,217,255,0.35)] leading-tight">
+        CIC
+        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-cyan via-white to-gold mt-1">
+          DIGITAL UNIVERSE
+        </span>
+      </h1>
+
+      <!-- Tagline -->
+      <p class="font-space text-sm sm:text-lg md:text-xl tracking-[0.32em] text-gold uppercase mt-4 mb-3 font-medium">
+        KNOWLEDGE BEYOND BOUNDARIES
+      </p>
+
+      <p class="font-inter text-xs sm:text-sm md:text-base text-ice/75 max-w-xl mx-auto leading-relaxed mb-8 px-2">
+        Step through the sacred geometric gateway into a futuristic Islamic knowledge metropolis. Explore interactive digital libraries, curated learning modules, and next-generation educational artifacts.
+      </p>
+
+      <!-- Dual Primary & Secondary CTA Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
+        <button onclick="enterUniverse()" class="btn-gold w-full sm:w-auto px-8 py-4 rounded-xl font-orbitron text-xs sm:text-sm tracking-[0.18em] flex items-center justify-center gap-3 cursor-pointer">
+          <span>ENTER THE UNIVERSE</span>
+          <i data-lucide="compass" class="w-4 h-4"></i>
+        </button>
+
+        <button onclick="navigateTo('marketplace')" class="btn-cyan w-full sm:w-auto px-8 py-4 rounded-xl font-orbitron text-xs sm:text-sm tracking-[0.18em] flex items-center justify-center gap-3 cursor-pointer">
+          <span>EXPLORE PRODUCTS</span>
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Quick Zone Shortcuts Bar -->
+      <div class="mt-10 hidden md:flex items-center gap-2 glass-panel px-4 py-2 rounded-full">
+        <span class="text-[10px] font-orbitron text-cyan/80 tracking-widest uppercase mr-2">DIRECT WARP:</span>
+        <button onclick="warpToZone(0)" class="text-xs font-space text-ice/80 hover:text-gold px-2.5 py-1 rounded-full hover:bg-white/5 transition">01 Library</button>
+        <span class="text-white/15">|</span>
+        <button onclick="warpToZone(1)" class="text-xs font-space text-ice/80 hover:text-gold px-2.5 py-1 rounded-full hover:bg-white/5 transition">02 Marketplace</button>
+        <span class="text-white/15">|</span>
+        <button onclick="warpToZone(2)" class="text-xs font-space text-ice/80 hover:text-gold px-2.5 py-1 rounded-full hover:bg-white/5 transition">03 Learning Hub</button>
+        <span class="text-white/15">|</span>
+        <button onclick="warpToZone(3)" class="text-xs font-space text-ice/80 hover:text-gold px-2.5 py-1 rounded-full hover:bg-white/5 transition">04 Quran & Tadabbur</button>
+        <span class="text-white/15">|</span>
+        <button onclick="warpToZone(4)" class="text-xs font-space text-ice/80 hover:text-gold px-2.5 py-1 rounded-full hover:bg-white/5 transition">05 My CIC</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. IMMERSIVE 3D WORLD HUD & CONTROLS ==================== -->
+  <div id="world-hud" class="hidden fixed inset-0 z-10 pointer-events-none">
+    <!-- Projected 3D Zone Floating Beacons Container -->
+    <div id="zone-beacons-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+    <!-- Top-Left Active Zone Radar / Quick Destination Selector -->
+    <div class="fixed top-20 left-3 sm:left-6 z-20 pointer-events-auto flex flex-col gap-2 max-w-[260px]">
+      <div class="glass-panel rounded-xl p-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="font-orbitron text-[10px] tracking-[0.2em] text-cyan uppercase flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse"></span>
+            CITY NEXUS RADAR
+          </span>
+          <button onclick="navigateTo('home')" class="text-[10px] font-space text-gold hover:underline">Gateway</button>
+        </div>
+        <div class="grid grid-cols-1 gap-1">
+          <button onclick="warpToZone(0)" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-cyan/15 text-left text-xs font-space transition group">
+            <span class="text-ice/90 group-hover:text-white"><strong class="text-cyan font-orbitron text-[10px] mr-1.5">01</strong>Digital Library</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-cyan/60 group-hover:text-cyan"></i>
+          </button>
+          <button onclick="warpToZone(1)" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-cyan/15 text-left text-xs font-space transition group">
+            <span class="text-ice/90 group-hover:text-white"><strong class="text-gold font-orbitron text-[10px] mr-1.5">02</strong>Marketplace</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-gold/60 group-hover:text-gold"></i>
+          </button>
+          <button onclick="warpToZone(2)" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-cyan/15 text-left text-xs font-space transition group">
+            <span class="text-ice/90 group-hover:text-white"><strong class="text-cyan font-orbitron text-[10px] mr-1.5">03</strong>Learning Hub</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-cyan/60 group-hover:text-cyan"></i>
+          </button>
+          <button onclick="warpToZone(3)" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-cyan/15 text-left text-xs font-space transition group">
+            <span class="text-ice/90 group-hover:text-white"><strong class="text-gold font-orbitron text-[10px] mr-1.5">04</strong>Quran & Tadabbur</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-gold/60 group-hover:text-gold"></i>
+          </button>
+          <button onclick="warpToZone(4)" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-cyan/15 text-left text-xs font-space transition group">
+            <span class="text-ice/90 group-hover:text-white"><strong class="text-cyan font-orbitron text-[10px] mr-1.5">05</strong>My CIC Vault</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-cyan/60 group-hover:text-cyan"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Proximity Action Prompt (Appears when near a 3D Zone monument) -->
+    <div id="proximity-prompt" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-20 pointer-events-auto animate-panel-in">
+      <button id="proximity-action-btn" onclick="activateNearbyZone()" class="glass-gold px-6 py-3 rounded-2xl flex items-center gap-3 shadow-[0_0_30px_rgba(216,180,106,0.35)] hover:scale-105 transition">
+        <span class="px-2 py-0.5 rounded bg-gold text-navy font-orbitron font-bold text-xs">E / TAP</span>
+        <span id="proximity-zone-name" class="font-space font-semibold text-sm text-white">Enter Zone</span>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-gold"></i>
+      </button>
+    </div>
+
+    <!-- Bottom-Right Desktop Controls Guide -->
+    <div id="controls-guide" class="hidden md:flex fixed bottom-5 right-6 z-20 glass-panel rounded-xl px-4 py-2.5 items-center gap-4 pointer-events-auto">
+      <div class="flex items-center gap-1.5 text-[11px] font-space text-ice/80">
+        <kbd class="px-1.5 py-0.5 rounded bg-space border border-cyan/30 font-orbitron text-[10px] text-cyan">W A S D</kbd>
+        <span>Move</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-[11px] font-space text-ice/80">
+        <kbd class="px-1.5 py-0.5 rounded bg-space border border-cyan/30 font-orbitron text-[10px] text-cyan">DRAG</kbd>
+        <span>Look</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-[11px] font-space text-ice/80">
+        <kbd class="px-1.5 py-0.5 rounded bg-space border border-gold/40 font-orbitron text-[10px] text-gold">CLICK</kbd>
+        <span>Enter Zone</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-[11px] font-space text-ice/80">
+        <kbd class="px-1.5 py-0.5 rounded bg-space border border-white/20 font-orbitron text-[10px]">ESC</kbd>
+        <span>Menu</span>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Virtual Joystick (Bottom-Left) -->
+    <div id="mobile-joystick-zone" class="md:hidden fixed bottom-6 left-5 z-20 pointer-events-auto flex flex-col items-center gap-1.5">
+      <div id="joystick-base">
+        <div id="joystick-stick"></div>
+      </div>
+      <span class="text-[10px] font-orbitron tracking-widest text-cyan/80 bg-navy/70 px-2 py-0.5 rounded">MOVE</span>
+    </div>
+
+    <!-- Mobile Touch Look Hint -->
+    <div class="md:hidden fixed bottom-6 right-5 z-20 pointer-events-none">
+      <div class="glass-panel px-3 py-2 rounded-xl text-[10px] font-space text-ice/75 flex items-center gap-1.5">
+        <i data-lucide="hand" class="w-3.5 h-3.5 text-gold"></i>
+        <span>Swipe screen to look • Tap monuments</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. INTERACTIVE CONTENT SECTIONS (OVERLAY WORKSPACES) ==================== -->
+  <main id="content-workspace" class="hidden relative z-30 min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+
+    <!-- Floating Return to 3D World Banner -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 glass-panel px-4 py-2.5 rounded-2xl">
+      <div class="flex items-center gap-2 text-xs font-space text-ice/80">
+        <span class="w-2 h-2 rounded-full bg-cyan"></span>
+        <span id="breadcrumb-label" class="uppercase tracking-widest font-orbitron text-[11px] text-cyan">CIC DIGITAL MARKETPLACE</span>
+      </div>
+      <button onclick="navigateTo('explore')" class="btn-cyan px-4 py-1.5 rounded-xl font-orbitron text-[11px] tracking-wider flex items-center gap-2">
+        <i data-lucide="orbit" class="w-3.5 h-3.5"></i>
+        <span>RETURN TO 3D UNIVERSE</span>
+      </button>
+    </div>
+
+    <!-- ==================== VIEW A: DIGITAL MARKETPLACE (ZONE 02) ==================== -->
+    <section id="view-marketplace" class="hidden animate-panel-in">
+      <!-- Marketplace Hero Banner -->
+      <div class="glass-gold rounded-3xl p-6 sm:p-10 mb-8 relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-block font-orbitron text-[11px] tracking-[0.25em] text-cyan uppercase mb-2">ZONE 02 // DIGITAL SHOWROOM</span>
+          <h2 class="font-orbitron text-2xl sm:text-4xl font-bold text-white mb-3">CIC Digital Marketplace</h2>
+          <p class="font-inter text-sm text-ice/80 leading-relaxed mb-6">
+            Curated digital publications, interactive Arabic language modules, Quranic Tadabbur guides, and high-resolution educational infographics engineered for modern learners and educators.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+              <i data-lucide="search" class="w-4 h-4 text-cyan absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="marketplace-search" type="text" oninput="renderMarketplace()" placeholder="Search digital artifacts, modules, guides..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-navy/90 border border-cyan/30 text-sm text-white placeholder-ice/40 focus:outline-none focus:border-cyan" />
+            </div>
+            <select id="marketplace-sort" onchange="renderMarketplace()" class="px-4 py-2.5 rounded-xl bg-navy/90 border border-gold/30 text-xs font-space text-ice focus:outline-none focus:border-gold">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High (RM)</option>
+              <option value="price-desc">Price: High to Low (RM)</option>
+            </select>
+          </div>
+        </div>
+        <!-- Decorative Geometric SVG -->
+        <svg class="hidden lg:block absolute -right-10 -bottom-12 w-80 h-80 text-gold/15 pointer-events-none animate-spin-slow" viewBox="0 0 200 200" fill="none">
+          <rect x="40" y="40" width="120" height="120" stroke="currentColor" stroke-width="2"/>
+          <rect x="40" y="40" width="120" height="120" transform="rotate(45 100 100)" stroke="currentColor" stroke-width="2"/>
+          <circle cx="100" cy="100" r="78" stroke="#00D9FF" stroke-width="1" stroke-dasharray="8 6"/>
+        </svg>
+      </div>
+
+      <!-- Category Filter Pills (All 7 Required Categories) -->
+      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar"></div>
+
+      <!-- Products Grid -->
+      <div id="marketplace-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+      <!-- Demonstration Notice -->
+      <p class="text-center text-xs text-ice/45 font-space mt-10">
+        * All products, descriptions, and Malaysian Ringgit (RM) pricing shown are demonstration items for the CIC Digital Universe prototype.
+      </p>
+    </section>
+
+    <!-- ==================== VIEW B: LEARNING HUB (ZONE 03) ==================== -->
+    <section id="view-learning" class="hidden animate-panel-in">
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 mb-8">
+        <span class="font-orbitron text-[11px] tracking-[0.25em] text-cyan uppercase">ZONE 03 // IMMERSIVE EDUCATION</span>
+        <h2 class="font-orbitron text-2xl sm:text-4xl font-bold text-white mt-1 mb-3">CIC Interactive Learning Hub</h2>
+        <p class="text-sm text-ice/75 max-w-2xl">
+          Structured digital learning tracks combining visual Islamic pedagogy, interactive Arabic grammar labs, and self-paced modular assessments.
+        </p>
+      </div>
+
+      <!-- Interactive Module Preview Player -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="lg:col-span-2 glass-gold rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span id="lesson-badge" class="px-3 py-1 rounded-full bg-cyan/15 border border-cyan/40 text-cyan font-orbitron text-[10px] tracking-widest">INTERACTIVE MODULE PREVIEW</span>
+              <span id="lesson-duration" class="text-xs font-space text-gold">15 MIN SAMPLE</span>
+            </div>
+            <h3 id="lesson-title" class="font-orbitron text-xl sm:text-2xl font-bold text-white mb-2">Module 01: Foundations of Thematic Tadabbur</h3>
+            <p id="lesson-desc" class="text-sm text-ice/80 leading-relaxed mb-6">
+              Discover a systematic 4-step framework for contemplating Quranic verses: Linguistic Root Analysis, Historical Context, Thematic Connection, and Personal Action Synthesis.
+            </p>
+          </div>
+
+          <!-- Simulated Holographic Lesson Canvas -->
+          <div class="rounded-2xl bg-navy/95 border border-cyan/25 p-6 relative overflow-hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+              <div class="p-4 rounded-xl bg-space/80 border border-cyan/20">
+                <span class="font-orbitron text-xs text-cyan block mb-1">STEP 01</span>
+                <p class="font-space font-semibold text-sm text-white">Tilaawah & Focus</p>
+                <p class="text-xs text-ice/60 mt-1">Attentive recitation with key keyword mapping.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-space/80 border border-gold/25">
+                <span class="font-orbitron text-xs text-gold block mb-1">STEP 02</span>
+                <p class="font-space font-semibold text-sm text-white">Semantic Keys</p>
+                <p class="text-xs text-ice/60 mt-1">Exploring core Arabic root nuances.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-space/80 border border-cyan/20">
+                <span class="font-orbitron text-xs text-cyan block mb-1">STEP 03</span>
+                <p class="font-space font-semibold text-sm text-white">Life Integration</p>
+                <p class="text-xs text-ice/60 mt-1">Translating guidance into daily character.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+              <div class="flex items-center gap-2 text-xs text-ice/70">
+                <i data-lucide="play-circle" class="w-4 h-4 text-cyan"></i>
+                <span id="lesson-status-text">Interactive Walkthrough Ready</span>
+              </div>
+              <button onclick="simulateLessonComplete()" class="btn-cyan px-4 py-2 rounded-xl font-orbitron text-xs tracking-wider">
+                MARK SAMPLE COMPLETE
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Learning Tracks Sidebar -->
+        <div class="glass-panel rounded-3xl p-6 flex flex-col gap-3">
+          <h4 class="font-orbitron text-sm font-bold text-gold tracking-wider uppercase mb-1">CURRICULUM TRACKS</h4>
+          <button onclick="selectLesson(0)" class="p-3.5 rounded-2xl bg-space/80 border border-cyan/30 text-left hover:border-gold transition">
+            <span class="text-[10px] font-orbitron text-cyan">TRACK 01 • QURANIC STUDIES</span>
+            <p class="font-space font-semibold text-sm text-white mt-0.5">Foundations of Thematic Tadabbur</p>
+            <p class="text-xs text-ice/60 mt-1">Linked to: Panduan Tadabbur Al-Quran</p>
+          </button>
+          <button onclick="selectLesson(1)" class="p-3.5 rounded-2xl bg-space/80 border border-white/10 text-left hover:border-gold transition">
+            <span class="text-[10px] font-orbitron text-gold">TRACK 02 • ARABIC LANGUAGE</span>
+            <p class="font-space font-semibold text-sm text-white mt-0.5">Visual Arabic Morphology & Syntax</p>
+            <p class="text-xs text-ice/60 mt-1">Linked to: Modul Bahasa Arab Interaktif</p>
+          </button>
+          <button onclick="selectLesson(2)" class="p-3.5 rounded-2xl bg-space/80 border border-white/10 text-left hover:border-gold transition">
+            <span class="text-[10px] font-orbitron text-cyan">TRACK 03 • EDUCATORS</span>
+            <p class="font-space font-semibold text-sm text-white mt-0.5">Designing Modern Islamic Classrooms</p>
+            <p class="text-xs text-ice/60 mt-1">Linked to: Kit Pembelajaran Islamik</p>
+          </button>
+          <button onclick="navigateTo('marketplace')" class="mt-auto btn-gold w-full py-3 rounded-xl font-orbitron text-xs tracking-wider text-center">
+            BROWSE ALL COURSE MODULES
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW C: QURAN & TADABBUR CENTER (ZONE 04) ==================== -->
+    <section id="view-tadabbur" class="hidden animate-panel-in">
+      <div class="glass-gold rounded-3xl p-6 sm:p-10 mb-8 relative overflow-hidden">
+        <span class="font-orbitron text-[11px] tracking-[0.25em] text-gold uppercase">ZONE 04 // CONTEMPLATIVE SANCTUARY</span>
+        <h2 class="font-orbitron text-2xl sm:text-4xl font-bold text-white mt-1 mb-3">Quran & Tadabbur Center</h2>
+        <p class="text-sm text-ice/80 max-w-2xl leading-relaxed">
+          A serene digital environment dedicated to deep Quranic reflection, structured thematic Tadabbur notes, and high-clarity visual educational posters.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="holo-card rounded-3xl p-6">
+          <div class="w-11 h-11 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold mb-4">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <span class="font-orbitron text-[10px] text-cyan tracking-widest">REFLECTION CARD 01</span>
+          <h3 class="font-space font-bold text-lg text-white mt-1 mb-2">Al-Furqan: Criterion of Clarity</h3>
+          <p class="text-xs text-ice/75 leading-relaxed mb-4">
+            Structured mind-map tracing how divine guidance illuminates ethical decision-making in a rapidly evolving technological age.
+          </p>
+          <button onclick="openProductDetail('prod-1')" class="text-xs font-orbitron text-gold hover:text-cyan flex items-center gap-1.5">
+            <span>VIEW TADABBUR GUIDE</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="holo-card rounded-3xl p-6">
+          <div class="w-11 h-11 rounded-2xl bg-cyan/15 border border-cyan/40 flex items-center justify-center text-cyan mb-4">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <span class="font-orbitron text-[10px] text-gold tracking-widest">VISUAL POSTER SERIES</span>
+          <h3 class="font-space font-bold text-lg text-white mt-1 mb-2">Cosmic Signs (Ayat Kawniyyah)</h3>
+          <p class="text-xs text-ice/75 leading-relaxed mb-4">
+            High-resolution Islamic educational infographics illustrating verses on astronomy, water cycles, and ecological stewardship.
+          </p>
+          <button onclick="openProductDetail('prod-4')" class="text-xs font-orbitron text-cyan hover:text-gold flex items-center gap-1.5">
+            <span>EXPLORE INFOGRAPHICS</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="holo-card rounded-3xl p-6">
+          <div class="w-11 h-11 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold mb-4">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <span class="font-orbitron text-[10px] text-cyan tracking-widest">STUDY METHODOLOGY</span>
+          <h3 class="font-space font-bold text-lg text-white mt-1 mb-2">Juz Amma Thematic Atlas</h3>
+          <p class="text-xs text-ice/75 leading-relaxed mb-4">
+            Visual surah-by-surah architectural overview connecting Makkiyah themes of faith, resilience, and moral accountability.
+          </p>
+          <button onclick="openProductDetail('prod-8')" class="text-xs font-orbitron text-gold hover:text-cyan flex items-center gap-1.5">
+            <span>INSPECT REFLECTION JOURNAL</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW D: MY DIGITAL LIBRARY (ZONE 05 / MY CIC) ==================== -->
+    <section id="view-library" class="hidden animate-panel-in">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan/25 to-gold/25 border border-gold/50 flex items-center justify-center font-orbitron font-bold text-xl text-white">
+            <span id="library-avatar-initials">GU</span>
+          </div>
+          <div>
+            <span class="font-orbitron text-[10px] tracking-[0.25em] text-cyan uppercase">ZONE 05 // PERSONAL VAULT</span>
+            <h2 id="library-user-name" class="font-orbitron text-xl sm:text-3xl font-bold text-white">Guest Explorer</h2>
+            <p id="library-user-email" class="text-xs font-space text-ice/65 mt-0.5">explorer@cic-universe.demo • Standard Digital Pass</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-4 py-2.5 rounded-2xl bg-space/90 border border-cyan/20 text-center">
+            <span class="block font-orbitron text-lg font-bold text-cyan" id="library-owned-count">0</span>
+            <span class="text-[10px] font-space text-ice/60 uppercase">Owned Artifacts</span>
+          </div>
+          <button onclick="openAuthModal()" class="btn-cyan px-4 py-2.5 rounded-xl font-orbitron text-xs tracking-wider">
+            EDIT PROFILE
+          </button>
+        </div>
+      </div>
+
+      <!-- Purchased Digital Artifacts Grid -->
+      <div id="library-items-container"></div>
+    </section>
+
+    <!-- ==================== VIEW E: ABOUT CIC ==================== -->
+    <section id="view-about" class="hidden animate-panel-in">
+      <div class="glass-gold rounded-3xl p-6 sm:p-10 mb-8">
+        <span class="font-orbitron text-[11px] tracking-[0.25em] text-cyan uppercase">INSTITUTIONAL VISION</span>
+        <h2 class="font-orbitron text-2xl sm:text-4xl font-bold text-white mt-1 mb-4">CIC — CT ONE ISLAMIC CENTRE</h2>
+        <p class="text-sm sm:text-base text-ice/85 leading-relaxed max-w-3xl mb-6">
+          <strong>CIC Digital Universe</strong> is a visionary digital knowledge ecosystem designed to bridge timeless Islamic scholarship with next-generation interactive technology. Guided by our core ethos—<em>"Knowledge Beyond Boundaries"</em>—we craft accessible digital publications, visual learning toolkits, and immersive educational resources.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/10">
+          <div class="p-4 rounded-2xl bg-navy/70 border border-cyan/20">
+            <h3 class="font-orbitron text-sm font-bold text-cyan mb-1">01. Sacred Geometry & Tech</h3>
+            <p class="text-xs text-ice/70 leading-relaxed">Harmonizing classical Islamic architectural symmetry with modern spatial computing.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-navy/70 border border-gold/25">
+            <h3 class="font-orbitron text-sm font-bold text-gold mb-1">02. Structured Pedagogy</h3>
+            <p class="text-xs text-ice/70 leading-relaxed">Research-informed educational modules engineered for clarity, reflection, and practical application.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-navy/70 border border-cyan/20">
+            <h3 class="font-orbitron text-sm font-bold text-cyan mb-1">03. Borderless Access</h3>
+            <p class="text-xs text-ice/70 leading-relaxed">Instant digital delivery enabling students, families, and educators to learn anywhere.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW F: ADMIN DASHBOARD ==================== -->
+    <section id="view-admin" class="hidden animate-panel-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="font-orbitron text-[10px] tracking-[0.25em] text-gold uppercase">FRONTEND DEMONSTRATION CONSOLE</span>
+          <h2 class="font-orbitron text-2xl sm:text-3xl font-bold text-white">CIC Universe Admin Portal</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openProductEditor()" class="btn-gold px-4 py-2.5 rounded-xl font-orbitron text-xs tracking-wider flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>ADD NEW PRODUCT</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Stats Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="glass-panel rounded-2xl p-5">
+          <span class="text-xs font-space text-ice/60">Total Revenue (Demo)</span>
+          <p id="admin-stat-sales" class="font-orbitron text-xl sm:text-2xl font-bold text-gold mt-1">RM0.00</p>
+          <span class="text-[10px] text-cyan font-space">+100% Digital Margin</span>
+        </div>
+        <div class="glass-panel rounded-2xl p-5">
+          <span class="text-xs font-space text-ice/60">Total Customers</span>
+          <p id="admin-stat-customers" class="font-orbitron text-xl sm:text-2xl font-bold text-white mt-1">142</p>
+          <span class="text-[10px] text-ice/50 font-space">Active Digital Learners</span>
+        </div>
+        <div class="glass-panel rounded-2xl p-5">
+          <span class="text-xs font-space text-ice/60">Catalog Products</span>
+          <p id="admin-stat-products" class="font-orbitron text-xl sm:text-2xl font-bold text-cyan mt-1">8</p>
+          <span class="text-[10px] text-ice/50 font-space">Across 7 Categories</span>
+        </div>
+        <div class="glass-panel rounded-2xl p-5">
+          <span class="text-xs font-space text-ice/60">Recent Orders</span>
+          <p id="admin-stat-orders" class="font-orbitron text-xl sm:text-2xl font-bold text-white mt-1">0</p>
+          <span class="text-[10px] text-gold font-space">Billplz / ToyyibPay Ready</span>
+        </div>
+      </div>
+
+      <!-- Product Management & Recent Orders Split -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- Product Catalog Manager -->
+        <div class="xl:col-span-2 glass-panel rounded-3xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-orbitron text-base font-bold text-white">Product Catalog Management</h3>
+            <span class="text-xs text-ice/50 font-space">Click Edit to modify price, cover, or category</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-[11px] font-orbitron text-cyan uppercase">
+                  <th class="py-3 pr-3">Product</th>
+                  <th class="py-3 px-3">Category</th>
+                  <th class="py-3 px-3">Price</th>
+                  <th class="py-3 pl-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-products-tbody" class="divide-y divide-white/5 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Demo Orders -->
+        <div class="glass-panel rounded-3xl p-6">
+          <h3 class="font-orbitron text-base font-bold text-gold mb-4">Recent Orders</h3>
+          <div id="admin-orders-list" class="space-y-3 max-h-[460px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 7. PRODUCT DETAIL MODAL ==================== -->
+  <div id="product-modal" class="hidden fixed inset-0 z-[60] bg-navy/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="glass-gold rounded-3xl max-w-4xl w-full p-5 sm:p-8 relative my-auto animate-panel-in">
+      <button onclick="closeProductModal()" aria-label="Close" class="absolute top-4 right-4 p-2 rounded-xl bg-space/80 border border-white/15 text-ice hover:text-cyan">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="product-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. ADMIN ADD/EDIT PRODUCT MODAL ==================== -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-[70] bg-navy/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 relative my-auto animate-panel-in">
+      <button onclick="closeProductEditor()" class="absolute top-4 right-4 p-2 rounded-xl bg-space/80 text-ice hover:text-cyan">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 id="editor-modal-title" class="font-orbitron text-xl font-bold text-white mb-5">Add New Digital Product</h3>
+      <form id="product-editor-form" onsubmit="saveProductFromEditor(event)" class="space-y-4">
+        <input type="hidden" id="edit-prod-id" />
+        <div>
+          <label class="block text-xs font-space text-cyan mb-1">Product Title *</label>
+          <input id="edit-prod-title" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-cyan focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-space text-cyan mb-1">Category *</label>
+            <select id="edit-prod-category" class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-cyan focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-space text-gold mb-1">Price (RM) *</label>
+            <input id="edit-prod-price" type="number" step="0.01" min="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-gold focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-space text-cyan mb-1">Short Description *</label>
+          <textarea id="edit-prod-desc" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-cyan focus:outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-space text-cyan mb-1">Upload Custom Cover (Optional)</label>
+            <input id="edit-prod-cover-file" type="file" accept="image/*" onchange="handleCoverUpload(event)" class="w-full text-xs text-ice/70 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-cyan/20 file:text-cyan file:font-space" />
+            <input type="hidden" id="edit-prod-cover-data" />
+          </div>
+          <div>
+            <label class="block text-xs font-space text-gold mb-1">Highlight Badge</label>
+            <select id="edit-prod-badge" class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white">
+              <option value="">None</option>
+              <option value="BESTSELLER">BESTSELLER</option>
+              <option value="FEATURED">FEATURED</option>
+              <option value="NEW RELEASE">NEW RELEASE</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeProductEditor()" class="px-4 py-2.5 rounded-xl bg-space text-xs font-orbitron text-ice/80">CANCEL</button>
+          <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl font-orbitron text-xs tracking-wider">SAVE ARTIFACT</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 9. SHOPPING CART & CHECKOUT DRAWER ==================== -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-[65] bg-navy/75 backdrop-blur-sm flex justify-end">
+    <div class="glass-panel w-full max-w-md h-full flex flex-col justify-between p-5 sm:p-6 border-l border-cyan/30 animate-panel-in overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shopping-bag" class="w-5 h-5 text-cyan"></i>
+            <h3 class="font-orbitron text-base font-bold text-white">Digital Cart</h3>
+          </div>
+          <button onclick="closeCartDrawer()" class="p-2 rounded-xl bg-space/80 text-ice hover:text-cyan">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Step 1: Cart Items View -->
+        <div id="cart-step-items" class="mt-4">
+          <div id="cart-items-list" class="space-y-3 max-h-[45vh] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Step 2: Demo Checkout Form View -->
+        <div id="cart-step-checkout" class="hidden mt-4 space-y-4">
+          <div class="p-3 rounded-xl bg-gold/10 border border-gold/30 text-[11px] font-space text-gold-light flex items-start gap-2">
+            <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-gold"></i>
+            <span>Prototype Demo Checkout: Ready for Billplz & ToyyibPay API integration. No real payment will be charged.</span>
+          </div>
+
+          <form id="checkout-form" onsubmit="processDemoCheckout(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-space text-ice/80 mb-1">Full Name *</label>
+              <input id="checkout-name" type="text" required placeholder="e.g. Ahmad Daniel" class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-cyan focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-space text-ice/80 mb-1">Email Address (for Digital Delivery) *</label>
+              <input id="checkout-email" type="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-cyan focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-space text-ice/80 mb-1">Contact Number (Malaysia) *</label>
+              <input id="checkout-phone" type="tel" required placeholder="+60 12-345 6789" class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-cyan focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-space text-cyan mb-1.5">Malaysian Payment Gateway (Demo)</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment-gateway" value="Billplz (FPX Demo)" checked class="peer sr-only" />
+                  <div class="p-3 rounded-xl bg-navy border border-white/15 peer-checked:border-cyan peer-checked:bg-cyan/10 transition text-center">
+                    <span class="block font-orbitron text-xs font-bold text-white">Billplz</span>
+                    <span class="text-[10px] text-ice/60">FPX Online Banking</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="payment-gateway" value="ToyyibPay (FPX Demo)" class="peer sr-only" />
+                  <div class="p-3 rounded-xl bg-navy border border-white/15 peer-checked:border-gold peer-checked:bg-gold/10 transition text-center">
+                    <span class="block font-orbitron text-xs font-bold text-white">ToyyibPay</span>
+                    <span class="text-[10px] text-ice/60">Islamic FPX / DuitNow</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-2 flex gap-2">
+              <button type="button" onclick="showCartStep('items')" class="px-4 py-3 rounded-xl bg-space text-xs font-orbitron text-ice/80">BACK</button>
+              <button type="submit" class="flex-1 btn-gold py-3 rounded-xl font-orbitron text-xs tracking-wider">COMPLETE DEMO ORDER</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 3: Order Success Confirmation -->
+        <div id="cart-step-success" class="hidden mt-6 text-center space-y-4">
+          <div class="w-16 h-16 rounded-full bg-cyan/15 border border-cyan mx-auto flex items-center justify-center text-cyan shadow-[0_0_25px_rgba(0,217,255,0.4)]">
+            <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+          </div>
+          <h4 class="font-orbitron text-lg font-bold text-white">Digital Artifacts Unlocked!</h4>
+          <p class="text-xs text-ice/75 leading-relaxed">
+            Your simulated order <strong id="success-order-ref" class="text-gold font-orbitron"></strong> has been confirmed. Your items are now available in <strong>My Digital Library</strong>.
+          </p>
+          <button onclick="closeCartDrawer(); navigateTo('library')" class="btn-cyan w-full py-3 rounded-xl font-orbitron text-xs tracking-wider">
+            OPEN MY DIGITAL LIBRARY
+          </button>
+        </div>
+      </div>
+
+      <!-- Cart Totals Footer -->
+      <div id="cart-footer" class="pt-4 border-t border-white/10 mt-4">
+        <div class="flex justify-between text-xs font-space text-ice/70 mb-1">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">RM0.00</span>
+        </div>
+        <div class="flex justify-between text-xs font-space text-cyan mb-3">
+          <span>Digital Delivery Fee</span>
+          <span>FREE (INSTANT)</span>
+        </div>
+        <div class="flex justify-between items-center text-base font-orbitron font-bold text-white mb-4">
+          <span>TOTAL</span>
+          <span id="cart-total" class="text-gold">RM0.00</span>
+        </div>
+        <button id="proceed-checkout-btn" onclick="showCartStep('checkout')" class="btn-gold w-full py-3.5 rounded-xl font-orbitron text-xs tracking-widest">
+          PROCEED TO DEMO CHECKOUT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. GLOBAL SEARCH MODAL ==================== -->
+  <div id="search-modal" class="hidden fixed inset-0 z-[70] bg-navy/85 backdrop-blur-md flex items-start justify-center pt-20 p-4">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 animate-panel-in">
+      <div class="flex items-center gap-3 pb-3 border-b border-white/10">
+        <i data-lucide="search" class="w-5 h-5 text-cyan"></i>
+        <input id="global-search-input" type="text" oninput="runGlobalSearch()" placeholder="Search CIC Digital Universe (products, zones, modules)..." class="w-full bg-transparent text-white text-sm focus:outline-none" />
+        <button onclick="closeSearchModal()" class="p-1.5 rounded-lg bg-space text-ice/70 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="global-search-results" class="mt-4 space-y-2 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. AUTH / PROFILE MODAL ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-[70] bg-navy/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-gold rounded-3xl max-w-md w-full p-6 sm:p-8 relative animate-panel-in">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-2 rounded-xl bg-space text-ice hover:text-cyan">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <span class="font-orbitron text-[10px] tracking-[0.25em] text-cyan uppercase">MY CIC IDENTITY</span>
+      <h3 class="font-orbitron text-xl font-bold text-white mt-1 mb-2">Citizen of Knowledge</h3>
+      <p class="text-xs text-ice/70 mb-5">Personalize your demo learner profile to synchronize your Digital Library across sessions.</p>
+      <form onsubmit="saveUserProfile(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-space text-ice/80 mb-1">Display Name</label>
+          <input id="auth-name-input" type="text" required placeholder="e.g. Aisyah Humaira" class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-cyan focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-space text-ice/80 mb-1">Email Address</label>
+          <input id="auth-email-input" type="email" required placeholder="aisyah@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-navy border border-white/15 text-sm text-white focus:border-cyan focus:outline-none" />
+        </div>
+        <button type="submit" class="btn-gold w-full py-3 rounded-xl font-orbitron text-xs tracking-widest">
+          ACTIVATE CIC PROFILE
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 12. TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ENGINE ==================== -->
+  <script>
+    /* ==========================================================================
+       1. DATA & STATE MANAGEMENT (CIC DIGITAL UNIVERSE)
+       ========================================================================== */
+    const CATEGORIES = [
+      'All',
+      'E-Books',
+      'Islamic Education Modules',
+      'Quran & Tadabbur Materials',
+      'Arabic Language Learning',
+      'Educational Infographics',
+      'Digital Courses',
+      'Teaching Resources'
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'prod-1',
+        title: 'Panduan Tadabbur Al-Quran',
+        category: 'Quran & Tadabbur Materials',
+        price: 29.00,
+        badge: 'BESTSELLER',
+        accent: '#D8B46A',
+        secondary: '#00D9FF',
+        description: 'A structured, visually guided manual empowering readers to reflect deeply on Quranic surahs through thematic mind-maps, root-word insights, and practical life reflections.',
+        includes: [
+          '148-Page High-Resolution Interactive Digital PDF',
+          '30 Thematic Surah Reflection Worksheets',
+          'Arabic Root-Word Quick Reference Glossary',
+          'Printable & Tablet-Friendly Study Templates'
+        ],
+        previewExcerpt: 'Chapter 01 — The Architecture of Contemplation: Tadabbur begins when recitation slows down enough for the heart to ask: "What is this verse calling me to transform today?"'
+      },
+      {
+        id: 'prod-2',
+        title: 'Modul Bahasa Arab Interaktif',
+        category: 'Arabic Language Learning',
+        price: 39.00,
+        badge: 'FEATURED',
+        accent: '#00D9FF',
+        secondary: '#D8B46A',
+        description: 'Master foundational Quranic and conversational Arabic through futuristic visual grammar diagrams, verb pattern matrices, and self-paced interactive exercises.',
+        includes: [
+          '12 Progressive Visual Grammar Modules',
+          'Interactive Vocabulary Flashcard Deck (500+ Roots)',
+          'Self-Assessment Checkpoint Quizzes',
+          'Lifetime Access to Digital Module Updates'
+        ],
+        previewExcerpt: 'Unit 02 — Tri-Literal Root Patterns (Al-Mizan Al-Sarfi): Discover how a single 3-letter root unlocks dozens of interconnected meanings across classical texts.'
+      },
+      {
+        id: 'prod-3',
+        title: 'Kit Pembelajaran Islamik',
+        category: 'Islamic Education Modules',
+        price: 49.00,
+        badge: 'BESTSELLER',
+        accent: '#D8B46A',
+        secondary: '#38BDF8',
+        description: 'An all-in-one digital learning toolkit combining Aqidah, Akhlaq, Sirah timelines, and interactive family/classroom activities designed for contemporary learners.',
+        includes: [
+          'Complete 8-Module Digital Curriculum Bundle',
+          'Interactive Sirah Chronology Timeline Posters',
+          '40+ Printable Activity & Reflection Sheets',
+          'Facilitator & Parent Guidance Handbook'
+        ],
+        previewExcerpt: 'Module 04 — Pillars of Character: Connecting prophetic ethics with digital citizenship, integrity, and lifelong curiosity.'
+      },
+      {
+        id: 'prod-4',
+        title: 'Koleksi Infografik Pendidikan Islam',
+        category: 'Educational Infographics',
+        price: 19.00,
+        badge: 'POPULAR',
+        accent: '#00D9FF',
+        secondary: '#F59E0B',
+        description: 'A curated suite of 35 ultra-crisp, classroom-ready educational infographics summarizing key Islamic sciences, Fiqh essentials, and historical milestones.',
+        includes: [
+          '35 Ultra-HD Vector Infographics (A3 & 4K Screen Formats)',
+          'Dark-Mode & Print-Ready Light Editions',
+          'Classroom Presentation Slide Pack',
+          'Personal & Educational Teaching License'
+        ],
+        previewExcerpt: 'Infographic #12 — The Golden Age of Knowledge: Mapping scientific and scholarly breakthroughs across historic centers of learning.'
+      },
+      {
+        id: 'prod-5',
+        title: 'Ensiklopedia Tamadun & Sains Islam Digital',
+        category: 'E-Books',
+        price: 59.00,
+        badge: 'FEATURED',
+        accent: '#D8B46A',
+        secondary: '#00D9FF',
+        description: 'Explore centuries of astronomical astrolabes, geometric architecture, optics, and scholarly manuscripts in a richly illustrated digital volume.',
+        includes: [
+          '220-Page Illustrated Digital E-Book (EPUB + PDF)',
+          'Architectural Geometry Breakdown Plates',
+          'Curated Historical Timeline Index'
+        ],
+        previewExcerpt: 'Part III — Sacred Symmetry: How geometric tessellations transformed domes, manuscripts, and astronomical instruments into visual harmony.'
+      },
+      {
+        id: 'prod-6',
+        title: 'Masterclass Sirah & Kepimpinan Masa Depan',
+        category: 'Digital Courses',
+        price: 79.00,
+        badge: 'NEW RELEASE',
+        accent: '#00D9FF',
+        secondary: '#D8B46A',
+        description: 'A comprehensive 6-part digital video and workbook course extracting strategic leadership, resilience, and community-building lessons from prophetic history.',
+        includes: [
+          '6 Structured HD Video Lessons + Transcripts',
+          'Executive Leadership Reflection Workbook',
+          'Case Study Decision Frameworks'
+        ],
+        previewExcerpt: 'Session 01 — Visionary Patience & Strategic Foresight: Building resilient institutions rooted in timeless principles.'
+      },
+      {
+        id: 'prod-7',
+        title: 'Pelan Pengajaran Kreatif Pendidikan Islam',
+        category: 'Teaching Resources',
+        price: 35.00,
+        badge: '',
+        accent: '#38BDF8',
+        secondary: '#D8B46A',
+        description: 'Ready-to-deploy lesson plans, visual rubrics, and engaging discussion prompts tailored for modern Islamic studies educators and mentors.',
+        includes: [
+          '24 Complete Structured Lesson Plans',
+          'Editable Assessment Rubrics & Slide Decks',
+          'Student Engagement Icebreakers'
+        ],
+        previewExcerpt: 'Lesson Blueprint 07 — Inquiry-Based Learning: Encouraging students to connect classical texts with contemporary ethical questions.'
+      },
+      {
+        id: 'prod-8',
+        title: 'Jurnal Refleksi Ayat-Ayat Pilihan',
+        category: 'Quran & Tadabbur Materials',
+        price: 25.00,
+        badge: '',
+        accent: '#D8B46A',
+        secondary: '#00D9FF',
+        description: 'A minimalist digital contemplation journal designed for iPad/tablet styluses or home printing, featuring guided prompts across 40 selected verses.',
+        includes: [
+          'Hyperlinked GoodNotes / Tablet PDF Edition',
+          'Printable A4 & A5 Booklet Formats',
+          '40 Guided Contemplation Prompts'
+        ],
+        previewExcerpt: 'Entry 09 — Surah Al-Inshirah: Examining the pairing of hardship and ease through personal gratitude mapping.'
+      }
+    ];
+
+    const LESSONS_DATA = [
+      {
+        badge: 'TRACK 01 // QURANIC STUDIES',
+        duration: '15 MIN SAMPLE',
+        title: 'Module 01: Foundations of Thematic Tadabbur',
+        desc: 'Discover a systematic 4-step framework for contemplating Quranic verses: Linguistic Root Analysis, Historical Context, Thematic Connection, and Personal Action Synthesis.'
+      },
+      {
+        badge: 'TRACK 02 // ARABIC LANGUAGE',
+        duration: '18 MIN SAMPLE',
+        title: 'Module 02: Visual Arabic Morphology & Syntax',
+        desc: 'Decode how three-letter Arabic roots branch into rich semantic families using futuristic color-coded morphological charts.'
+      },
+      {
+        badge: 'TRACK 03 // EDUCATORS',
+        duration: '12 MIN SAMPLE',
+        title: 'Module 03: Designing Modern Islamic Classrooms',
+        desc: 'Transform passive lectures into interactive inquiry sessions using visual infographics and structured reflection kits.'
+      }
+    ];
+
+    // Load or initialize persistent demo state
+    let appState = {
+      products: JSON.parse(localStorage.getItem('cic_products')) || DEFAULT_PRODUCTS,
+      cart: JSON.parse(localStorage.getItem('cic_cart')) || [],
+      library: JSON.parse(localStorage.getItem('cic_library')) || [],
+      orders: JSON.parse(localStorage.getItem('cic_orders')) || [
+        {
+          ref: 'CIC-2026-1042',
+          customer: 'Nurul Izzah',
+          email: 'nurul@demo.my',
+          gateway: 'Billplz (FPX Demo)',
+          total: 68.00,
+          date: '2026-11-25',
+          itemsCount: 2
+        }
+      ],
+      user: JSON.parse(localStorage.getItem('cic_user')) || {
+        name: 'Guest Explorer',
+        email: 'explorer@cic-universe.demo'
+      },
+      activeView: 'home',
+      activeCategory: 'All',
+      is3DMode: true,
+      inUniverse: false
+    };
+
+    function persistState() {
+      localStorage.setItem('cic_products', JSON.stringify(appState.products));
+      localStorage.setItem('cic_cart', JSON.stringify(appState.cart));
+      localStorage.setItem('cic_library', JSON.stringify(appState.library));
+      localStorage.setItem('cic_orders', JSON.stringify(appState.orders));
+      localStorage.setItem('cic_user', JSON.stringify(appState.user));
+    }
+
+    function formatRM(num) {
+      return 'RM' + Number(num).toFixed(2);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = type === 'gold' ? 'border-gold text-gold-light' : 'border-cyan text-white';
+      toast.className = `glass-panel ${borderClass} px-4 py-3 rounded-2xl text-xs font-space shadow-2xl flex items-center gap-2.5 animate-panel-in pointer-events-auto`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'gold' ? 'bg-gold' : 'bg-cyan'} shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    /* ==========================================================================
+       2. PROCEDURAL ISLAMIC GEOMETRIC COVER GENERATOR (SVG MOCKUPS)
+       ========================================================================== */
+    function generateProductCoverSVG(product, large = false) {
+      if (product.customCover) {
+        return `<img src="${product.customCover}" alt="${product.title}" class="w-full h-full object-cover" />`;
+      }
+      const c1 = product.accent || '#D8B46A';
+      const c2 = product.secondary || '#00D9FF';
+      const shortCat = product.category.toUpperCase();
+      return `
+        <svg viewBox="0 0 320 220" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg-${product.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0B1930" />
+              <stop offset="100%" stop-color="#050B18" />
+            </linearGradient>
+            <radialGradient id="glow-${product.id}" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="${c1}" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#050B18" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="320" height="220" fill="url(#bg-${product.id})" />
+          <rect width="320" height="220" fill="url(#glow-${product.id})" />
+
+          <!-- Subtle Geometric Grid -->
+          <g stroke="${c2}" stroke-opacity="0.12" stroke-width="0.75">
+            <line x1="0" y1="40" x2="320" y2="40" />
+            <line x1="0" y1="180" x2="320" y2="180" />
+            <line x1="40" y1="0" x2="40" y2="220" />
+            <line x1="280" y1="0" x2="280" y2="220" />
+          </g>
+
+          <!-- Central Sacred Geometry Rub-el-Hizb Emblem -->
+          <g transform="translate(160, 96)">
+            <circle r="54" fill="none" stroke="${c2}" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 3" />
+            <rect x="-34" y="-34" width="68" height="68" fill="none" stroke="${c1}" stroke-width="1.5" />
+            <rect x="-34" y="-34" width="68" height="68" transform="rotate(45)" fill="none" stroke="${c1}" stroke-width="1.5" />
+            <circle r="14" fill="none" stroke="${c2}" stroke-width="1.5" />
+            <circle r="4" fill="${c1}" />
+          </g>
+
+          <!-- Top CIC Digital Edition Stamp -->
+          <text x="160" y="24" text-anchor="middle" fill="${c2}" font-family="Orbitron, sans-serif" font-size="8" letter-spacing="3">CIC DIGITAL EDITION</text>
+          <!-- Bottom Category Tag -->
+          <text x="160" y="198" text-anchor="middle" fill="${c1}" font-family="Space Grotesk, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.8">${shortCat}</text>
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       3. NAVIGATION & VIEW ROUTER
+       ========================================================================== */
+    function navigateTo(view) {
+      appState.activeView = view;
+
+      // Update active nav link styling
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav') === view;
+        btn.classList.toggle('text-cyan', isTarget);
+        btn.classList.toggle('bg-cyan/15', isTarget);
+      });
+
+      const heroEl = document.getElementById('hero-gateway');
+      const hudEl = document.getElementById('world-hud');
+      const workspaceEl = document.getElementById('content-workspace');
+
+      // Hide all content sub-sections first
+      ['view-marketplace', 'view-learning', 'view-tadabbur', 'view-library', 'view-about', 'view-admin'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      if (view === 'home') {
+        appState.inUniverse = false;
+        heroEl.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        hudEl.classList.add('hidden');
+        workspaceEl.classList.add('hidden');
+        if (window.universe3D) window.universe3D.resetToGateway();
+        return;
+      }
+
+      if (view === 'explore') {
+        appState.inUniverse = true;
+        heroEl.classList.add('hidden');
+        workspaceEl.classList.add('hidden');
+        if (!appState.is3DMode) {
+          toggleRenderMode(true);
+        }
+        hudEl.classList.remove('hidden');
+        return;
+      }
+
+      // Otherwise, open the requested 2D/Glassmorphic Content Workspace
+      heroEl.classList.add('hidden');
+      hudEl.classList.add('hidden');
+      workspaceEl.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const titles = {
+        marketplace: 'ZONE 02 // CIC DIGITAL MARKETPLACE',
+        learning: 'ZONE 03 // INTERACTIVE LEARNING HUB',
+        tadabbur: 'ZONE 04 // QURAN & TADABBUR CENTER',
+        library: 'ZONE 05 // MY DIGITAL LIBRARY',
+        about: 'CIC — CT ONE ISLAMIC CENTRE',
+        admin: 'SYSTEM // ADMINISTRATOR PORTAL'
+      };
+      document.getElementById('breadcrumb-label').textContent = titles[view] || 'CIC DIGITAL UNIVERSE';
+
+      const targetSection = document.getElementById(`view-${view}`);
+      if (targetSection) targetSection.classList.remove('hidden');
+
+      if (view === 'marketplace') renderMarketplace();
+      if (view === 'library') renderLibrary();
+      if (view === 'admin') renderAdminDashboard();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function toggleRenderMode(force3D = null) {
+      appState.is3DMode = force3D !== null ? force3D : !appState.is3DMode;
+      const canvas = document.getElementById('universe-canvas');
+      const backdrop = document.getElementById('lite-2d-backdrop');
+      const label = document.getElementById('mode-toggle-label');
+      const mobLabel = document.getElementById('mobile-mode-label');
+
+      if (appState.is3DMode) {
+        canvas.classList.remove('hidden');
+        backdrop.classList.add('hidden');
+        if (label) label.textContent = '3D ON';
+        if (mobLabel) mobLabel.textContent = '3D IMMERSIVE ACTIVE';
+        if (window.universe3D) window.universe3D.setPaused(false);
+        showToast('3D Immersive Universe Engine Activated');
+      } else {
+        canvas.classList.add('hidden');
+        backdrop.classList.remove('hidden');
+        if (label) label.textContent = '2D LITE';
+        if (mobLabel) mobLabel.textContent = '2D LITE MODE ACTIVE';
+        if (window.universe3D) window.universe3D.setPaused(true);
+        if (appState.activeView === 'explore') {
+          navigateTo('marketplace');
+        }
+        showToast('Switched to Lightweight 2D Showroom Mode');
+      }
+    }
+
+    /* ==========================================================================
+       4. MARKETPLACE, PRODUCT DETAIL & CART ENGINE
+       ========================================================================== */
+    function renderMarketplace() {
+      // Render Category Pills
+      const pillsContainer = document.getElementById('category-pills');
+      pillsContainer.innerHTML = CATEGORIES.map(cat => {
+        const active = appState.activeCategory === cat;
+        return `
+          <button onclick="setCategory('${cat}')" class="shrink-0 px-4 py-2 rounded-xl font-space text-xs font-semibold transition-all ${
+            active
+              ? 'bg-gradient-to-r from-cyan/25 to-gold/20 border border-gold text-white shadow-[0_0_16px_rgba(216,180,106,0.25)]'
+              : 'bg-space/70 border border-white/10 text-ice/70 hover:text-white hover:border-cyan/40'
+          }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      // Filter & Sort Products
+      const query = (document.getElementById('marketplace-search')?.value || '').toLowerCase().trim();
+      const sort = document.getElementById('marketplace-sort')?.value || 'featured';
+
+      let filtered = appState.products.filter(p => {
+        const matchesCat = appState.activeCategory === 'All' || p.category === appState.activeCategory;
+        const matchesQuery = !query || p.title.toLowerCase().includes(query) || p.description.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+
+      const grid = document.getElementById('marketplace-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-panel rounded-3xl p-12 text-center">
+            <p class="font-orbitron text-base text-gold mb-2">No Digital Artifacts Found</p>
+            <p class="text-xs text-ice/65 mb-4">Try clearing your search filter or exploring all categories.</p>
+            <button onclick="setCategory('All'); document.getElementById('marketplace-search').value=''; renderMarketplace();" class="btn-cyan px-5 py-2 rounded-xl font-orbitron text-xs">RESET FILTERS</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(prod => `
+        <article class="holo-card rounded-3xl flex flex-col justify-between group" onmousemove="handleCardGlow(event, this)">
+          <div>
+            <!-- Product Cover Mockup -->
+            <div onclick="openProductDetail('${prod.id}')" class="relative h-48 w-full overflow-hidden cursor-pointer border-b border-white/10">
+              ${generateProductCoverSVG(prod)}
+              ${prod.badge ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-navy/90 border border-gold/50 font-orbitron text-[9px] font-bold tracking-widest text-gold">${prod.badge}</span>` : ''}
+              <button onclick="event.stopPropagation(); openProductDetail('${prod.id}')" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-navy/85 backdrop-blur-md border border-cyan/40 text-[10px] font-orbitron text-cyan opacity-95 group-hover:bg-cyan group-hover:text-navy transition flex items-center gap-1">
+                <i data-lucide="eye" class="w-3 h-3"></i>
+                <span>PREVIEW</span>
+              </button>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5">
+              <span class="text-[10px] font-space font-semibold uppercase tracking-wider text-cyan block mb-1">${prod.category}</span>
+              <h3 onclick="openProductDetail('${prod.id}')" class="font-space font-bold text-base text-white group-hover:text-gold transition cursor-pointer line-clamp-1 mb-2">${prod.title}</h3>
+              <p class="text-xs text-ice/70 leading-relaxed line-clamp-2 mb-4">${prod.description}</p>
+            </div>
+          </div>
+
+          <!-- Card Footer: RM Price + Add to Cart + Buy Now -->
+          <div class="px-5 pb-5 pt-3 border-t border-white/10">
+            <div class="flex items-baseline justify-between mb-3">
+              <span class="text-[10px] font-space text-ice/50 uppercase">Digital License</span>
+              <span class="font-orbitron font-bold text-lg text-gold">${formatRM(prod.price)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="addToCart('${prod.id}')" class="btn-cyan py-2.5 px-3 rounded-xl font-orbitron text-[10px] tracking-wider flex items-center justify-center gap-1.5">
+                <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                <span>ADD CART</span>
+              </button>
+              <button onclick="buyNow('${prod.id}')" class="btn-gold py-2.5 px-3 rounded-xl font-orbitron text-[10px] tracking-wider text-center">
+                BUY NOW
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function handleCardGlow(e, card) {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+    }
+
+    function setCategory(cat) {
+      appState.activeCategory = cat;
+      renderMarketplace();
+    }
+
+    function openProductDetail(productId) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) return;
+
+      const related = appState.products.filter(p => p.id !== prod.id).slice(0, 2);
+      const modalContent = document.getElementById('product-modal-content');
+
+      modalContent.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <!-- Large Cover Art -->
+          <div class="md:col-span-5 rounded-2xl overflow-hidden border border-gold/40 shadow-[0_0_30px_rgba(0,217,255,0.15)] aspect-[4/3]">
+            ${generateProductCoverSVG(prod, true)}
+          </div>
+
+          <!-- Product Details -->
+          <div class="md:col-span-7 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-cyan/15 border border-cyan/40 text-cyan font-space text-xs font-semibold">${prod.category}</span>
+              ${prod.badge ? `<span class="px-3 py-1 rounded-full bg-gold/20 border border-gold/50 text-gold font-orbitron text-[10px] font-bold">${prod.badge}</span>` : ''}
+            </div>
+
+            <h2 class="font-orbitron text-xl sm:text-2xl font-bold text-white">${prod.title}</h2>
+            <p class="text-sm text-ice/80 leading-relaxed">${prod.description}</p>
+
+            <!-- What's Included -->
+            <div class="p-4 rounded-2xl bg-navy/85 border border-white/10">
+              <h4 class="font-orbitron text-xs text-gold uppercase tracking-wider mb-2.5">What's Included in This Digital Package</h4>
+              <ul class="space-y-1.5">
+                ${(prod.includes || ['Instant Digital Download', 'CIC Verified Digital Edition']).map(item => `
+                  <li class="flex items-center gap-2 text-xs text-ice/85">
+                    <i data-lucide="check" class="w-3.5 h-3.5 text-cyan shrink-0"></i>
+                    <span>${item}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <!-- Interactive Content Excerpt Preview -->
+            <div class="p-4 rounded-2xl bg-space/80 border border-cyan/25">
+              <span class="font-orbitron text-[10px] text-cyan uppercase tracking-widest block mb-1">CONTENT PREVIEW EXCERPT</span>
+              <p class="text-xs italic text-ice/80 leading-relaxed">"${prod.previewExcerpt || 'Structured digital module prepared by CIC for deep, boundaryless learning.'}"</p>
+            </div>
+
+            <!-- Price & Purchase CTAs -->
+            <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/10">
+              <div>
+                <span class="text-[11px] font-space text-ice/60 block">Instant Digital Access</span>
+                <span class="font-orbitron text-2xl font-extrabold text-gold">${formatRM(prod.price)}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <button onclick="addToCart('${prod.id}'); closeProductModal();" class="btn-cyan px-5 py-3 rounded-xl font-orbitron text-xs tracking-wider">
+                  ADD TO CART
+                </button>
+                <button onclick="closeProductModal(); buyNow('${prod.id}');" class="btn-gold px-6 py-3 rounded-xl font-orbitron text-xs tracking-wider">
+                  BUY NOW
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Related Artifacts -->
+        <div class="mt-8 pt-6 border-t border-white/10">
+          <h4 class="font-orbitron text-xs text-ice/70 uppercase tracking-widest mb-3">Related Digital Artifacts</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${related.map(r => `
+              <div onclick="openProductDetail('${r.id}')" class="p-3 rounded-2xl bg-navy/70 border border-white/10 hover:border-cyan/40 cursor-pointer flex items-center justify-between gap-3 transition">
+                <div>
+                  <span class="text-[10px] text-cyan font-space block">${r.category}</span>
+                  <p class="font-space font-semibold text-xs text-white">${r.title}</p>
+                </div>
+                <span class="font-orbitron text-xs font-bold text-gold shrink-0">${formatRM(r.price)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('product-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+       5. SHOPPING CART & DEMO CHECKOUT (MALAYSIAN RINGGIT RM)
+       ========================================================================== */
+    function updateCartBadge() {
+      const count = appState.cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cart-badge').textContent = count;
+    }
+
+    function addToCart(productId) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) return;
+
+      const existing = appState.cart.find(item => item.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        appState.cart.push({ productId, qty: 1 });
+      }
+      persistState();
+      updateCartBadge();
+      showToast(`Added "${prod.title}" to Digital Cart`, 'cyan');
+    }
+
+    function buyNow(productId) {
+      const existing = appState.cart.find(item => item.productId === productId);
+      if (!existing) {
+        appState.cart.push({ productId, qty: 1 });
+        persistState();
+        updateCartBadge();
+      }
+      openCartDrawer();
+      showCartStep('checkout');
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = appState.cart.findIndex(item => item.productId === productId);
+      if (idx === -1) return;
+      appState.cart[idx].qty += delta;
+      if (appState.cart[idx].qty <= 0) {
+        appState.cart.splice(idx, 1);
+      }
+      persistState();
+      updateCartBadge();
+      renderCartItems();
+    }
+
+    function removeFromCart(productId) {
+      appState.cart = appState.cart.filter(item => item.productId !== productId);
+      persistState();
+      updateCartBadge();
+      renderCartItems();
+    }
+
+    function openCartDrawer() {
+      document.getElementById('cart-drawer').classList.remove('hidden');
+      showCartStep('items');
+      renderCartItems();
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cart-drawer').classList.add('hidden');
+    }
+
+    function showCartStep(step) {
+      document.getElementById('cart-step-items').classList.toggle('hidden', step !== 'items');
+      document.getElementById('cart-step-checkout').classList.toggle('hidden', step !== 'checkout');
+      document.getElementById('cart-step-success').classList.toggle('hidden', step !== 'success');
+      document.getElementById('cart-footer').classList.toggle('hidden', step !== 'items' || appState.cart.length === 0);
+
+      if (step === 'checkout') {
+        document.getElementById('checkout-name').value = appState.user.name !== 'Guest Explorer' ? appState.user.name : '';
+        document.getElementById('checkout-email').value = appState.user.email !== 'explorer@cic-universe.demo' ? appState.user.email : '';
+      }
+      lucide.createIcons();
+    }
+
+    function renderCartItems() {
+      const listEl = document.getElementById('cart-items-list');
+      const footerEl = document.getElementById('cart-footer');
+
+      if (appState.cart.length === 0) {
+        footerEl.classList.add('hidden');
+        listEl.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <div class="w-14 h-14 rounded-2xl bg-space border border-cyan/25 mx-auto flex items-center justify-center text-cyan/60 mb-3">
+              <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+            </div>
+            <p class="font-orbitron text-sm text-white mb-1">Your Digital Cart is Empty</p>
+            <p class="text-xs text-ice/60 mb-5">Explore our Islamic digital publications and interactive learning kits.</p>
+            <button onclick="closeCartDrawer(); navigateTo('marketplace')" class="btn-cyan px-5 py-2.5 rounded-xl font-orbitron text-xs">BROWSE MARKETPLACE</button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      footerEl.classList.remove('hidden');
+      let subtotal = 0;
+
+      listEl.innerHTML = appState.cart.map(item => {
+        const prod = appState.products.find(p => p.id === item.productId);
+        if (!prod) return '';
+        const lineTotal = prod.price * item.qty;
+        subtotal += lineTotal;
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-navy/85 border border-white/10 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <span class="text-[10px] font-space text-cyan block">${prod.category}</span>
+              <h4 class="font-space font-semibold text-xs text-white truncate">${prod.title}</h4>
+              <span class="font-orbitron text-xs font-bold text-gold">${formatRM(lineTotal)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="updateCartQty('${prod.id}', -1)" class="w-7 h-7 rounded-lg bg-space border border-white/15 text-white hover:border-cyan flex items-center justify-center text-xs">-</button>
+              <span class="w-6 text-center font-orbitron text-xs">${item.qty}</span>
+              <button onclick="updateCartQty('${prod.id}', 1)" class="w-7 h-7 rounded-lg bg-space border border-white/15 text-white hover:border-cyan flex items-center justify-center text-xs">+</button>
+              <button onclick="removeFromCart('${prod.id}')" aria-label="Remove" class="p-1.5 text-ice/50 hover:text-red-400 ml-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cart-subtotal').textContent = formatRM(subtotal);
+      document.getElementById('cart-total').textContent = formatRM(subtotal);
+      lucide.createIcons();
+    }
+
+    function processDemoCheckout(e) {
+      e.preventDefault();
+      if (appState.cart.length === 0) return;
+
+      const customerName = document.getElementById('checkout-name').value.trim();
+      const customerEmail = document.getElementById('checkout-email').value.trim();
+      const gateway = document.querySelector('input[name="payment-gateway"]:checked')?.value || 'Billplz (FPX Demo)';
+      const orderRef = 'CIC-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+      const purchaseDate = new Date().toISOString().split('T')[0];
+
+      let orderTotal = 0;
+      let totalItems = 0;
+
+      appState.cart.forEach(item => {
+        const prod = appState.products.find(p => p.id === item.productId);
+        if (prod) {
+          orderTotal += prod.price * item.qty;
+          totalItems += item.qty;
+
+          // Unlock in My Digital Library if not already owned
+          const alreadyOwned = appState.library.some(lib => lib.productId === prod.id);
+          if (!alreadyOwned) {
+            appState.library.unshift({
+              productId: prod.id,
+              purchaseDate,
+              orderRef
+            });
+          }
+        }
+      });
+
+      // Record demo order in Admin orders log
+      appState.orders.unshift({
+        ref: orderRef,
+        customer: customerName,
+        email: customerEmail,
+        gateway,
+        total: orderTotal,
+        date: purchaseDate,
+        itemsCount: totalItems
+      });
+
+      // Update user profile if guest
+      if (appState.user.name === 'Guest Explorer') {
+        appState.user = { name: customerName, email: customerEmail };
+        updateUserUI();
+      }
+
+      // Clear cart
+      appState.cart = [];
+      persistState();
+      updateCartBadge();
+
+      document.getElementById('success-order-ref').textContent = orderRef;
+      showCartStep('success');
+      showToast(`Demo Order ${orderRef} Completed! Unlocked in My Library.`, 'gold');
+    }
+
+    /* ==========================================================================
+       6. MY DIGITAL LIBRARY & REAL DEMO FILE DOWNLOADS
+       ========================================================================== */
+    function renderLibrary() {
+      document.getElementById('library-user-name').textContent = appState.user.name;
+      document.getElementById('library-user-email').textContent = `${appState.user.email} • CIC Digital Citizen`;
+      const initials = appState.user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'CIC';
+      document.getElementById('library-avatar-initials').textContent = initials;
+      document.getElementById('library-owned-count').textContent = appState.library.length;
+
+      const container = document.getElementById('library-items-container');
+      if (appState.library.length === 0) {
+        container.innerHTML = `
+          <div class="glass-gold rounded-3xl p-10 sm:p-14 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gold/15 border border-gold/40 mx-auto flex items-center justify-center text-gold mb-4">
+              <i data-lucide="folder-open" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-orbitron text-lg sm:text-xl font-bold text-white mb-2">Your Personal Digital Vault is Ready</h3>
+            <p class="text-xs sm:text-sm text-ice/75 max-w-md mx-auto mb-6">
+              You haven't acquired any digital artifacts yet. Complete a demo checkout in the Marketplace to unlock instant downloadable resources here.
+            </p>
+            <button onclick="navigateTo('marketplace')" class="btn-gold px-6 py-3 rounded-xl font-orbitron text-xs tracking-widest">
+              EXPLORE DIGITAL MARKETPLACE
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${appState.library.map(entry => {
+            const prod = appState.products.find(p => p.id === entry.productId);
+            if (!prod) return '';
+            return `
+              <div class="holo-card rounded-3xl overflow-hidden flex flex-col justify-between">
+                <div>
+                  <div class="h-40 w-full relative border-b border-white/10">
+                    ${generateProductCoverSVG(prod)}
+                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-cyan/20 backdrop-blur-md border border-cyan/50 font-orbitron text-[9px] font-bold text-cyan">UNLOCKED</span>
+                  </div>
+                  <div class="p-5">
+                    <span class="text-[10px] font-space text-gold uppercase tracking-wider">${prod.category}</span>
+                    <h3 class="font-space font-bold text-base text-white mt-1 mb-2">${prod.title}</h3>
+                    <div class="space-y-1 text-[11px] font-space text-ice/65 bg-navy/80 p-3 rounded-xl border border-white/5">
+                      <div class="flex justify-between">
+                        <span>Order Ref:</span>
+                        <span class="text-cyan font-orbitron">${entry.orderRef}</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span>Acquired:</span>
+                        <span class="text-white">${entry.purchaseDate}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="px-5 pb-5">
+                  <button onclick="downloadDigitalArtifact('${prod.id}', '${entry.orderRef}')" class="btn-gold w-full py-3 rounded-xl font-orbitron text-xs tracking-wider flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>DOWNLOAD ARTIFACT</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function downloadDigitalArtifact(productId, orderRef) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) return;
+
+      // Generate a real downloadable text/study-package summary file in browser
+      const content = [
+        '====================================================================',
+        'CIC — CT ONE ISLAMIC CENTRE | CIC DIGITAL UNIVERSE',
+        'Tagline: Knowledge Beyond Boundaries',
+        '====================================================================',
+        '',
+        `DIGITAL ARTIFACT : ${prod.title}`,
+        `CATEGORY         : ${prod.category}`,
+        `ORDER REFERENCE  : ${orderRef}`,
+        `LICENSED TO      : ${appState.user.name} (${appState.user.email})`,
+        '',
+        'DESCRIPTION:',
+        prod.description,
+        '',
+        'INCLUDED COMPONENTS:',
+        ...(prod.includes || ['Complete Digital Edition']).map(i => ` - ${i}`),
+        '',
+        'SAMPLE STUDY EXCERPT:',
+        prod.previewExcerpt || 'Knowledge Beyond Boundaries.',
+        '',
+        '--------------------------------------------------------------------',
+        'Note: This file is a demonstration artifact generated by the',
+        'CIC Digital Universe prototype.',
+        '===================================================================='
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${prod.title.replace(/[^a-z0-9]/gi, '_')}_CIC_Digital.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      showToast(`Downloading "${prod.title}"...`, 'cyan');
+    }
+
+    /* ==========================================================================
+       7. ADMIN DASHBOARD (CRUD PRODUCTS, COVER UPLOAD, DEMO ORDERS)
+       ========================================================================== */
+    function renderAdminDashboard() {
+      const totalRevenue = appState.orders.reduce((sum, o) => sum + Number(o.total), 0);
+      document.getElementById('admin-stat-sales').textContent = formatRM(totalRevenue);
+      document.getElementById('admin-stat-customers').textContent = 141 + appState.orders.length;
+      document.getElementById('admin-stat-products').textContent = appState.products.length;
+      document.getElementById('admin-stat-orders').textContent = appState.orders.length;
+
+      // Render Products Table
+      const tbody = document.getElementById('admin-products-tbody');
+      tbody.innerHTML = appState.products.map(prod => `
+        <tr class="hover:bg-white/5 transition">
+          <td class="py-3 pr-3">
+            <div class="font-space font-semibold text-white text-xs sm:text-sm">${prod.title}</div>
+            ${prod.badge ? `<span class="text-[9px] font-orbitron text-gold">${prod.badge}</span>` : ''}
+          </td>
+          <td class="py-3 px-3 text-xs text-cyan font-space">${prod.category}</td>
+          <td class="py-3 px-3 font-orbitron text-xs font-bold text-gold">${formatRM(prod.price)}</td>
+          <td class="py-3 pl-3 text-right space-x-1.5">
+            <button onclick="openProductEditor('${prod.id}')" class="px-2.5 py-1 rounded-lg bg-cyan/15 border border-cyan/40 text-cyan font-orbitron text-[10px] hover:bg-cyan hover:text-navy transition">EDIT</button>
+            <button onclick="deleteProduct('${prod.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 font-orbitron text-[10px] hover:bg-red-500 hover:text-white transition">DEL</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Render Orders List
+      const ordersList = document.getElementById('admin-orders-list');
+      ordersList.innerHTML = appState.orders.map(o => `
+        <div class="p-3.5 rounded-2xl bg-navy/85 border border-white/10">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-orbitron text-xs font-bold text-cyan">${o.ref}</span>
+            <span class="font-orbitron text-xs font-bold text-gold">${formatRM(o.total)}</span>
+          </div>
+          <p class="font-space text-xs text-white">${o.customer} <span class="text-ice/50">(${o.itemsCount} items)</span></p>
+          <div class="flex items-center justify-between text-[10px] text-ice/55 mt-1.5 pt-1.5 border-t border-white/5">
+            <span>${o.gateway}</span>
+            <span>${o.date}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductEditor(productId = null) {
+      const catSelect = document.getElementById('edit-prod-category');
+      catSelect.innerHTML = CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${c}">${c}</option>`).join('');
+
+      document.getElementById('edit-prod-cover-file').value = '';
+      document.getElementById('edit-prod-cover-data').value = '';
+
+      if (productId) {
+        const prod = appState.products.find(p => p.id === productId);
+        if (!prod) return;
+        document.getElementById('editor-modal-title').textContent = 'Edit Digital Product';
+        document.getElementById('edit-prod-id').value = prod.id;
+        document.getElementById('edit-prod-title').value = prod.title;
+        document.getElementById('edit-prod-category').value = prod.category;
+        document.getElementById('edit-prod-price').value = prod.price;
+        document.getElementById('edit-prod-desc').value = prod.description;
+        document.getElementById('edit-prod-badge').value = prod.badge || '';
+        document.getElementById('edit-prod-cover-data').value = prod.customCover || '';
+      } else {
+        document.getElementById('editor-modal-title').textContent = 'Add New Digital Product';
+        document.getElementById('product-editor-form').reset();
+        document.getElementById('edit-prod-id').value = '';
+      }
+
+      document.getElementById('editor-modal').classList.remove('hidden');
+    }
+
+    function closeProductEditor() {
+      document.getElementById('editor-modal').classList.add('hidden');
+    }
+
+    function handleCoverUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        document.getElementById('edit-prod-cover-data').value = ev.target.result;
+        showToast('Cover image staged for product', 'cyan');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProductFromEditor(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-prod-id').value;
+      const title = document.getElementById('edit-prod-title').value.trim();
+      const category = document.getElementById('edit-prod-category').value;
+      const price = parseFloat(document.getElementById('edit-prod-price').value) || 0;
+      const description = document.getElementById('edit-prod-desc').value.trim();
+      const badge = document.getElementById('edit-prod-badge').value;
+      const customCover = document.getElementById('edit-prod-cover-data').value;
+
+      if (id) {
+        const idx = appState.products.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          appState.products[idx] = {
+            ...appState.products[idx],
+            title,
+            category,
+            price,
+            description,
+            badge,
+            customCover: customCover || appState.products[idx].customCover
+          };
+          showToast(`Updated "${title}"`, 'gold');
+        }
+      } else {
+        const newProd = {
+          id: 'prod-' + Date.now(),
+          title,
+          category,
+          price,
+          badge,
+          accent: '#00D9FF',
+          secondary: '#D8B46A',
+          description,
+          customCover: customCover || '',
+          includes: [
+            'Full Digital Edition (PDF / Interactive)',
+            'CIC Verified Educational Release',
+            'Instant Library Access'
+          ],
+          previewExcerpt: 'Newly published digital resource in CIC Digital Universe.'
+        };
+        appState.products.unshift(newProd);
+        showToast(`Published "${title}" to Marketplace`, 'gold');
+      }
+
+      persistState();
+      closeProductEditor();
+      renderAdminDashboard();
+    }
+
+    function deleteProduct(productId) {
+      appState.products = appState.products.filter(p => p.id !== productId);
+      persistState();
+      renderAdminDashboard();
+      showToast('Product removed from catalog');
+    }
+
+    /* ==========================================================================
+       8. LEARNING HUB, SEARCH & AUTH INTERACTIONS
+       ========================================================================== */
+    function selectLesson(idx) {
+      const lesson = LESSONS_DATA[idx];
+      if (!lesson) return;
+      document.getElementById('lesson-badge').textContent = lesson.badge;
+      document.getElementById('lesson-duration').textContent = lesson.duration;
+      document.getElementById('lesson-title').textContent = lesson.title;
+      document.getElementById('lesson-desc').textContent = lesson.desc;
+      document.getElementById('lesson-status-text').textContent = 'Interactive Walkthrough Ready';
+      showToast(`Loaded: ${lesson.title}`, 'cyan');
+    }
+
+    function simulateLessonComplete() {
+      document.getElementById('lesson-status-text').textContent = 'Sample Checkpoint Verified ✓';
+      showToast('Module sample completed! Full module available in Marketplace.', 'gold');
+    }
+
+    function openSearchModal() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      const input = document.getElementById('global-search-input');
+      input.value = '';
+      input.focus();
+      runGlobalSearch();
+    }
+
+    function closeSearchModal() {
+      document.getElementById('search-modal').classList.add('hidden');
+    }
+
+    function runGlobalSearch() {
+      const q = document.getElementById('global-search-input').value.toLowerCase().trim();
+      const resultsEl = document.getElementById('global-search-results');
+
+      const zones = [
+        { name: 'Zone 01 — Digital Library', desc: 'Explore floating digital books & holographic shelves', action: () => { closeSearchModal(); warpToZone(0); } },
+        { name: 'Zone 02 — Digital Marketplace', desc: 'Browse all CIC digital products & bundles', action: () => { closeSearchModal(); navigateTo('marketplace'); } },
+        { name: 'Zone 03 — Learning Hub', desc: 'Interactive educational courses & modules', action: () => { closeSearchModal(); navigateTo('learning'); } },
+        { name: 'Zone 04 — Quran & Tadabbur Center', desc: 'Contemplative Quran study & visual posters', action: () => { closeSearchModal(); navigateTo('tadabbur'); } },
+        { name: 'Zone 05 — My CIC Digital Library', desc: 'Access your purchased & downloadable files', action: () => { closeSearchModal(); navigateTo('library'); } }
+      ];
+
+      const matchedProducts = appState.products.filter(p => !q || p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      const matchedZones = zones.filter(z => !q || z.name.toLowerCase().includes(q) || z.desc.toLowerCase().includes(q));
+
+      resultsEl.innerHTML = `
+        <div class="text-[10px] font-orbitron text-cyan uppercase tracking-wider mb-1">PRODUCTS (${matchedProducts.length})</div>
+        ${matchedProducts.slice(0, 4).map(p => `
+          <div onclick="closeSearchModal(); openProductDetail('${p.id}')" class="p-3 rounded-xl bg-navy/80 border border-white/10 hover:border-gold cursor-pointer flex items-center justify-between">
+            <div>
+              <p class="font-space font-semibold text-xs text-white">${p.title}</p>
+              <span class="text-[10px] text-ice/60">${p.category}</span>
+            </div>
+            <span class="font-orbitron text-xs font-bold text-gold">${formatRM(p.price)}</span>
+          </div>
+        `).join('')}
+
+        <div class="text-[10px] font-orbitron text-gold uppercase tracking-wider mt-3 mb-1">UNIVERSE ZONES (${matchedZones.length})</div>
+        ${matchedZones.map((z, i) => `
+          <div data-zone-idx="${i}" class="search-zone-item p-3 rounded-xl bg-space/70 border border-white/10 hover:border-cyan cursor-pointer">
+            <p class="font-space font-semibold text-xs text-cyan">${z.name}</p>
+            <p class="text-[11px] text-ice/65">${z.desc}</p>
+          </div>
+        `).join('')}
+      `;
+
+      resultsEl.querySelectorAll('.search-zone-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.getAttribute('data-zone-idx'));
+          matchedZones[idx].action();
+        });
+      });
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-name-input').value = appState.user.name === 'Guest Explorer' ? '' : appState.user.name;
+      document.getElementById('auth-email-input').value = appState.user.email === 'explorer@cic-universe.demo' ? '' : appState.user.email;
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function saveUserProfile(e) {
+      e.preventDefault();
+      appState.user = {
+        name: document.getElementById('auth-name-input').value.trim(),
+        email: document.getElementById('auth-email-input').value.trim()
+      };
+      persistState();
+      updateUserUI();
+      closeAuthModal();
+      if (appState.activeView === 'library') renderLibrary();
+      showToast(`Welcome to CIC Digital Universe, ${appState.user.name}!`, 'gold');
+    }
+
+    function updateUserUI() {
+      const label = document.getElementById('nav-user-label');
+      if (label) {
+        label.textContent = appState.user.name === 'Guest Explorer' ? 'Sign In' : appState.user.name.split(' ')[0];
+      }
+    }
+
+    /* ==========================================================================
+       9. THREE.JS IMMERSIVE 3D UNIVERSE ENGINE
+       - Futuristic Islamic Geometric Gateway (Hero)
+       - Explorable Knowledge Metropolis with 5 Interactive Zones
+       - Smooth Camera Transitions, Raycasting, WASD + Mouse + Touch Joystick
+       ========================================================================== */
+    class CICUniverse3D {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.paused = false;
+        this.clock = new THREE.Clock();
+
+        // Camera & Navigation State
+        this.camPos = new THREE.Vector3(0, 4.2, 34);
+        this.camTarget = new THREE.Vector3(0, 4.2, 0);
+        this.yaw = 0;
+        this.pitch = 0;
+        this.mouseParallax = { x: 0, y: 0 };
+        this.isTransitioning = false;
+        this.transitionGoalPos = null;
+        this.transitionGoalLook = null;
+        this.onTransitionComplete = null;
+
+        // First-Person Controls State
+        this.keys = { w: false, a: false, s: false, d: false };
+        this.joystickVec = { x: 0, y: 0 };
+        this.isDraggingLook = false;
+        this.lastPointer = { x: 0, y: 0 };
+        this.nearbyZoneIndex = -1;
+
+        // Interactive 3D Zone Definitions
+        this.zones = [
+          {
+            id: 'zone-library',
+            code: 'ZONE 01',
+            name: 'DIGITAL LIBRARY',
+            subtitle: 'Holographic Books & Archives',
+            pos: new THREE.Vector3(-22, 0, -10),
+            viewOffset: new THREE.Vector3(-14, 4.5, -2),
+            color: 0x00D9FF,
+            action: () => navigateTo('marketplace')
+          },
+          {
+            id: 'zone-marketplace',
+            code: 'ZONE 02',
+            name: 'DIGITAL MARKETPLACE',
+            subtitle: 'Showroom & Publications',
+            pos: new THREE.Vector3(22, 0, -10),
+            viewOffset: new THREE.Vector3(14, 4.5, -2),
+            color: 0xD8B46A,
+            action: () => navigateTo('marketplace')
+          },
+          {
+            id: 'zone-learning',
+            code: 'ZONE 03',
+            name: 'LEARNING HUB',
+            subtitle: 'Interactive Courses & Labs',
+            pos: new THREE.Vector3(25, 0, 14),
+            viewOffset: new THREE.Vector3(16, 4.5, 18),
+            color: 0x00D9FF,
+            action: () => navigateTo('learning')
+          },
+          {
+            id: 'zone-tadabbur',
+            code: 'ZONE 04',
+            name: 'QURAN & TADABBUR CENTER',
+            subtitle: 'Contemplation & Posters',
+            pos: new THREE.Vector3(-25, 0, 14),
+            viewOffset: new THREE.Vector3(-16, 4.5, 18),
+            color: 0xD8B46A,
+            action: () => navigateTo('tadabbur')
+          },
+          {
+            id: 'zone-mycic',
+            code: 'ZONE 05',
+            name: 'MY CIC',
+            subtitle: 'Personal Vault & Downloads',
+            pos: new THREE.Vector3(0, 0, -28),
+            viewOffset: new THREE.Vector3(0, 4.5, -18),
+            color: 0x00D9FF,
+            action: () => navigateTo('library')
+          }
+        ];
+
+        this.zoneHitMeshes = [];
+        this.animatedObjects = [];
+
+        this.initScene();
+        this.buildGateway();
+        this.buildKnowledgeCity();
+        this.buildParticleUniverse();
+        this.createZoneBeaconsDOM();
+        this.bindEvents();
+      }
+
+      initScene() {
+        this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0x050B18);
+        this.scene.fog = new THREE.FogExp2(0x050B18, 0.0135);
+
+        this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 260);
+        this.camera.position.copy(this.camPos);
+
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: this.canvas,
+          antialias: true,
+          powerPreference: 'high-performance'
+        });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.15;
+
+        // Atmospheric Lighting
+        const ambient = new THREE.AmbientLight(0x162b4d, 1.4);
+        this.scene.add(ambient);
+
+        const hemiLight = new THREE.HemisphereLight(0x00D9FF, 0x050B18, 0.9);
+        this.scene.add(hemiLight);
+
+        // Gateway Gold & Cyan Volumetric Point Lights
+        this.gatewayLightGold = new THREE.PointLight(0xD8B46A, 3.2, 45);
+        this.gatewayLightGold.position.set(0, 6, 18);
+        this.scene.add(this.gatewayLightGold);
+
+        this.gatewayLightCyan = new THREE.PointLight(0x00D9FF, 3.0, 50);
+        this.gatewayLightCyan.position.set(0, 5, 0);
+        this.scene.add(this.gatewayLightCyan);
+
+        this.raycaster = new THREE.Raycaster();
+        this.pointerNDC = new THREE.Vector2();
+      }
+
+      // Helper: Create an Islamic 8-Pointed Star (Rub el Hizb) 3D Frame
+      createRubElHizbFrame(size, tubeRadius, material) {
+        const group = new THREE.Group();
+        const sq1 = new THREE.Mesh(new THREE.TorusGeometry(size, tubeRadius, 8, 4), material);
+        sq1.rotation.z = Math.PI / 4;
+        const sq2 = new THREE.Mesh(new THREE.TorusGeometry(size, tubeRadius, 8, 4), material);
+        group.add(sq1, sq2);
+        return group;
+      }
+
+      buildGateway() {
+        // Massive Futuristic Islamic Gateway positioned at z = 18 (between Hero camera at z=34 and City at z=0)
+        this.gatewayGroup = new THREE.Group();
+        this.gatewayGroup.position.set(0, 4.8, 18);
+
+        const goldMat = new THREE.MeshStandardMaterial({
+          color: 0xD8B46A,
+          emissive: 0x614714,
+          emissiveIntensity: 0.7,
+          metalness: 0.85,
+          roughness: 0.22
+        });
+
+        const cyanMat = new THREE.MeshBasicMaterial({
+          color: 0x00D9FF,
+          transparent: true,
+          opacity: 0.85
+        });
+
+        // Outer Golden 8-Pointed Star Arch
+        this.gatewayOuterStar = this.createRubElHizbFrame(7.2, 0.14, goldMat);
+        // Inner Electric Cyan 8-Pointed Star Portal
+        this.gatewayInnerStar = this.createRubElHizbFrame(5.4, 0.08, cyanMat);
+
+        // Concentric Holographic Ring
+        const ringGeo = new THREE.TorusGeometry(6.3, 0.04, 12, 96);
+        this.gatewayRing = new THREE.Mesh(ringGeo, cyanMat);
+
+        // Twin Futuristic Minaret-Inspired Light Pillars flanking the Gateway
+        const pillarGeo = new THREE.CylinderGeometry(0.18, 0.35, 16, 8);
+        const leftPillar = new THREE.Mesh(pillarGeo, goldMat);
+        leftPillar.position.set(-8.8, 1.5, 0);
+        const rightPillar = new THREE.Mesh(pillarGeo, goldMat);
+        rightPillar.position.set(8.8, 1.5, 0);
+
+        // Glowing Cyan Vertical Energy Strips on Pillars
+        const beamGeo = new THREE.CylinderGeometry(0.05, 0.05, 16.5, 8);
+        const leftBeam = new THREE.Mesh(beamGeo, cyanMat);
+        leftBeam.position.set(-8.8, 1.5, 0.35);
+        const rightBeam = new THREE.Mesh(beamGeo, cyanMat);
+        rightBeam.position.set(8.8, 1.5, 0.35);
+
+        this.gatewayGroup.add(
+          this.gatewayOuterStar,
+          this.gatewayInnerStar,
+          this.gatewayRing,
+          leftPillar,
+          rightPillar,
+          leftBeam,
+          rightBeam
+        );
+        this.scene.add(this.gatewayGroup);
+      }
+
+      buildKnowledgeCity() {
+        // 1. Procedural Islamic Geometric Floor Plaza Texture
+        const floorCanvas = document.createElement('canvas');
+        floorCanvas.width = 1024;
+        floorCanvas.height = 1024;
+        const ctx = floorCanvas.getContext('2d');
+
+        ctx.fillStyle = '#050B18';
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        // Radial sacred geometry circles & lines
+        ctx.translate(512, 512);
+        for (let r = 80; r <= 480; r += 80) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.strokeStyle = r % 160 === 0 ? 'rgba(216, 180, 106, 0.38)' : 'rgba(0, 217, 255, 0.25)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        for (let i = 0; i < 16; i++) {
+          ctx.rotate(Math.PI / 8);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(500, 0);
+          ctx.strokeStyle = 'rgba(0, 217, 255, 0.14)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        // Central 8-point star on floor
+        ctx.strokeStyle = 'rgba(216, 180, 106, 0.6)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-140, -140, 280, 280);
+        ctx.rotate(Math.PI / 4);
+        ctx.strokeRect(-140, -140, 280, 280);
+
+        const floorTex = new THREE.CanvasTexture(floorCanvas);
+        const floorMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(46, 64),
+          new THREE.MeshStandardMaterial({
+            map: floorTex,
+            roughness: 0.45,
+            metalness: 0.65
+          })
+        );
+        floorMesh.rotation.x = -Math.PI / 2;
+        this.scene.add(floorMesh);
+
+        // Outer Celestial Rim Ring
+        const rimRing = new THREE.Mesh(
+          new THREE.RingGeometry(45.6, 46.2, 64),
+          new THREE.MeshBasicMaterial({ color: 0x00D9FF, side: THREE.DoubleSide })
+        );
+        rimRing.rotation.x = -Math.PI / 2;
+        rimRing.position.y = 0.05;
+        this.scene.add(rimRing);
+
+        // 2. Central Knowledge Nexus Astrolabe at (0, 0, 0)
+        const goldMat = new THREE.MeshStandardMaterial({
+          color: 0xD8B46A,
+          emissive: 0x553d10,
+          metalness: 0.85,
+          roughness: 0.2
+        });
+        const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x00D9FF });
+
+        this.nexusCore = new THREE.Group();
+        this.nexusCore.position.set(0, 3.6, 0);
+        const astrolabe1 = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.05, 12, 48), goldMat);
+        const astrolabe2 = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.04, 12, 48), cyanGlowMat);
+        astrolabe2.rotation.x = Math.PI / 3;
+        const crystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.75, 0),
+          new THREE.MeshStandardMaterial({ color: 0x00D9FF, emissive: 0x0088aa, metalness: 0.3, roughness: 0.1 })
+        );
+        this.nexusCore.add(astrolabe1, astrolabe2, crystal);
+        this.scene.add(this.nexusCore);
+        this.animatedObjects.push({ mesh: astrolabe1, rotY: 0.4, rotX: 0.2 });
+        this.animatedObjects.push({ mesh: astrolabe2, rotY: -0.6, rotZ: 0.3 });
+        this.animatedObjects.push({ mesh: crystal, rotY: 0.9, floatAmp: 0.25, baseY: 0 });
+
+        // 3. Build the 5 Interactive Destination Monuments
+        this.zones.forEach((zone, index) => {
+          const zGroup = new THREE.Group();
+          zGroup.position.copy(zone.pos);
+
+          const accentMat = new THREE.MeshBasicMaterial({ color: zone.color });
+          const bodyMat = new THREE.MeshStandardMaterial({
+            color: 0x0B1930,
+            emissive: zone.color,
+            emissiveIntensity: 0.18,
+            metalness: 0.7,
+            roughness: 0.25
+          });
+
+          // Pedestal Base Ring
+          const baseRing = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.08, 10, 48), accentMat);
+          baseRing.rotation.x = Math.PI / 2;
+          baseRing.position.y = 0.1;
+          zGroup.add(baseRing);
+
+          // Zone-Specific Futuristic Islamic Architecture
+          if (index === 0) {
+            // ZONE 01: DIGITAL LIBRARY — Holographic Bookshelves + Orbiting Digital Books
+            for (let i = 0; i < 4; i++) {
+              const angle = (i * Math.PI) / 2 + Math.PI / 4;
+              const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6.5, 2.2), bodyMat);
+              shelf.position.set(Math.cos(angle) * 2.6, 3.25, Math.sin(angle) * 2.6);
+              shelf.lookAt(zone.pos.x, 3.25, zone.pos.z);
+              zGroup.add(shelf);
+            }
+            // Floating Digital Books
+            for (let b = 0; b < 6; b++) {
+              const book = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.95, 0.14), b % 2 === 0 ? goldMat : accentMat);
+              const a = (b / 6) * Math.PI * 2;
+              book.position.set(Math.cos(a) * 1.4, 2.5 + (b % 3) * 1.1, Math.sin(a) * 1.4);
+              zGroup.add(book);
+              this.animatedObjects.push({ mesh: book, rotY: 0.8, floatAmp: 0.2, baseY: book.position.y, phase: b });
+            }
+          } else if (index === 1) {
+            // ZONE 02: DIGITAL MARKETPLACE — Golden Showroom Pavilion & Floating Product Prisms
+            const starCrown = this.createRubElHizbFrame(2.8, 0.1, goldMat);
+            starCrown.position.y = 6.2;
+            starCrown.rotation.x = Math.PI / 2;
+            zGroup.add(starCrown);
+            this.animatedObjects.push({ mesh: starCrown, rotZ: 0.35 });
+
+            for (let p = 0; p < 4; p++) {
+              const a = (p / 4) * Math.PI * 2;
+              const cardMesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.1), p % 2 === 0 ? accentMat : goldMat);
+              cardMesh.position.set(Math.cos(a) * 2.1, 2.8, Math.sin(a) * 2.1);
+              zGroup.add(cardMesh);
+              this.animatedObjects.push({ mesh: cardMesh, rotY: 0.7, floatAmp: 0.25, baseY: 2.8, phase: p });
+            }
+          } else if (index === 2) {
+            // ZONE 03: LEARNING HUB — Concentric Knowledge Rings & Core Sphere
+            for (let r = 0; r < 3; r++) {
+              const torus = new THREE.Mesh(new THREE.TorusGeometry(2.6 - r * 0.5, 0.06, 10, 48), r === 1 ? goldMat : accentMat);
+              torus.position.y = 3.6;
+              torus.rotation.x = Math.PI / 2 + r * 0.35;
+              zGroup.add(torus);
+              this.animatedObjects.push({ mesh: torus, rotY: (r % 2 === 0 ? 0.5 : -0.5), rotZ: 0.25 });
+            }
+          } else if (index === 3) {
+            // ZONE 04: QURAN & TADABBUR CENTER — Radiant Golden Dome & Ascending Light Pillar
+            for (let a = 0; a < 4; a++) {
+              const arch = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.09, 10, 48, Math.PI), goldMat);
+              arch.rotation.y = (a * Math.PI) / 4;
+              arch.position.y = 1.5;
+              zGroup.add(arch);
+            }
+            const lightBeam = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.45, 0.9, 8, 16, 1, true),
+              new THREE.MeshBasicMaterial({ color: 0xD8B46A, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+            );
+            lightBeam.position.y = 4;
+            zGroup.add(lightBeam);
+          } else {
+            // ZONE 05: MY CIC — Crystalline Sanctuary Spire
+            const spire = new THREE.Mesh(new THREE.ConeGeometry(1.8, 7.5, 8), bodyMat);
+            spire.position.y = 3.8;
+            const halo = this.createRubElHizbFrame(2.2, 0.08, goldMat);
+            halo.position.y = 5.5;
+            halo.rotation.x = Math.PI / 2;
+            zGroup.add(spire, halo);
+            this.animatedObjects.push({ mesh: halo, rotZ: -0.45 });
+          }
+
+          // Invisible Larger Hit Collider for Easy Clicking / Tapping
+          const hitBox = new THREE.Mesh(
+            new THREE.CylinderGeometry(4.2, 4.2, 8, 12),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          hitBox.position.y = 4;
+          hitBox.userData = { zoneIndex: index };
+          zGroup.add(hitBox);
+          this.zoneHitMeshes.push(hitBox);
+
+          this.scene.add(zGroup);
+        });
+      }
+
+      buildParticleUniverse() {
+        const count = 2200;
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const cCyan = new THREE.Color(0x00D9FF);
+        const cGold = new THREE.Color(0xD8B46A);
+
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 160;
+          positions[i * 3 + 1] = Math.random() * 65 - 5;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 160;
+
+          const chosen = Math.random() > 0.35 ? cCyan : cGold;
+          colors[i * 3] = chosen.r;
+          colors[i * 3 + 1] = chosen.g;
+          colors[i * 3 + 2] = chosen.b;
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const mat = new THREE.PointsMaterial({
+          size: 0.28,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.85
+        });
+
+        this.particles = new THREE.Points(geo, mat);
+        this.scene.add(this.particles);
+      }
+
+      createZoneBeaconsDOM() {
+        const container = document.getElementById('zone-beacons-container');
+        container.innerHTML = this.zones.map((z, idx) => `
+          <button id="beacon-${idx}" onclick="warpToZone(${idx}, true)" class="zone-beacon glass-panel px-3.5 py-2 rounded-2xl text-left border ${idx % 2 === 1 ? 'border-gold/50' : 'border-cyan/50'} shadow-lg">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${idx % 2 === 1 ? 'bg-gold' : 'bg-cyan'} animate-ping"></span>
+              <span class="font-orbitron text-[9px] tracking-widest ${idx % 2 === 1 ? 'text-gold' : 'text-cyan'}">${z.code}</span>
+            </div>
+            <p class="font-orbitron font-bold text-[11px] text-white whitespace-nowrap">${z.name}</p>
+            <p class="font-space text-[10px] text-ice/65 whitespace-nowrap">${z.subtitle}</p>
+          </button>
+        `).join('');
+      }
+
+      resetToGateway() {
+        this.isTransitioning = true;
+        this.transitionGoalPos = new THREE.Vector3(0, 4.2, 34);
+        this.transitionGoalLook = new THREE.Vector3(0, 4.5, 0);
+        this.onTransitionComplete = () => {
+          this.yaw = 0;
+          this.pitch = 0;
+        };
+      }
+
+      flyThroughGateway() {
+        this.isTransitioning = true;
+        this.transitionGoalPos = new THREE.Vector3(0, 3.6, 11);
+        this.transitionGoalLook = new THREE.Vector3(0, 3.4, -15);
+        this.onTransitionComplete = () => {
+          this.yaw = 0;
+          this.pitch = -0.02;
+        };
+      }
+
+      flyToZone(zoneIndex, openAfter = false) {
+        const zone = this.zones[zoneIndex];
+        if (!zone) return;
+        this.isTransitioning = true;
+        this.transitionGoalPos = zone.viewOffset.clone();
+        this.transitionGoalLook = zone.pos.clone().add(new THREE.Vector3(0, 3.2, 0));
+        this.onTransitionComplete = () => {
+          const dx = this.transitionGoalLook.x - this.camPos.x;
+          const dz = this.transitionGoalLook.z - this.camPos.z;
+          this.yaw = Math.atan2(-dx, -dz);
+          this.pitch = 0;
+          if (openAfter) {
+            zone.action();
+          }
+        };
+      }
+
+      setPaused(val) {
+        this.paused = val;
+      }
+
+      bindEvents() {
+        // Resize
+        window.addEventListener('resize', () => {
+          this.camera.aspect = window.innerWidth / window.innerHeight;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Mouse Parallax on Hero + Drag Look in World
+        window.addEventListener('mousemove', (e) => {
+          this.mouseParallax.x = (e.clientX / window.innerWidth - 0.5) * 2;
+          this.mouseParallax.y = (e.clientY / window.innerHeight - 0.5) * 2;
+
+          if (this.isDraggingLook && appState.inUniverse) {
+            const dx = e.clientX - this.lastPointer.x;
+            const dy = e.clientY - this.lastPointer.y;
+            this.yaw -= dx * 0.0032;
+            this.pitch = Math.max(-0.65, Math.min(0.65, this.pitch - dy * 0.0032));
+            this.lastPointer = { x: e.clientX, y: e.clientY };
+          }
+        });
+
+        this.canvas.addEventListener('mousedown', (e) => {
+          this.isDraggingLook = true;
+          this.dragStartPos = { x: e.clientX, y: e.clientY };
+          this.lastPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('mouseup', (e) => {
+          if (this.isDraggingLook && this.dragStartPos) {
+            const dist = Math.hypot(e.clientX - this.dragStartPos.x, e.clientY - this.dragStartPos.y);
+            if (dist < 6 && appState.inUniverse) {
+              this.handleCanvasTap(e.clientX, e.clientY);
+            }
+          }
+          this.isDraggingLook = false;
+        });
+
+        // Touch Look & Tap on Canvas
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            this.isDraggingLook = true;
+            this.dragStartPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            this.lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }
+        }, { passive: true });
+
+        this.canvas.addEventListener('touchmove', (e) => {
+          if (this.isDraggingLook && e.touches.length === 1 && appState.inUniverse) {
+            const dx = e.touches[0].clientX - this.lastPointer.x;
+            const dy = e.touches[0].clientY - this.lastPointer.y;
+            this.yaw -= dx * 0.0045;
+            this.pitch = Math.max(-0.65, Math.min(0.65, this.pitch - dy * 0.0045));
+            this.lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }
+        }, { passive: true });
+
+        this.canvas.addEventListener('touchend', (e) => {
+          if (this.isDraggingLook && this.dragStartPos && e.changedTouches.length === 1) {
+            const t = e.changedTouches[0];
+            const dist = Math.hypot(t.clientX - this.dragStartPos.x, t.clientY - this.dragStartPos.y);
+            if (dist < 10 && appState.inUniverse) {
+              this.handleCanvasTap(t.clientX, t.clientY);
+            }
+          }
+          this.isDraggingLook = false;
+        });
+
+        // Keyboard WASD + E + ESC
+        window.addEventListener('keydown', (e) => {
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+          const k = e.key.toLowerCase();
+          if (k === 'w' || e.key === 'ArrowUp') this.keys.w = true;
+          if (k === 's' || e.key === 'ArrowDown') this.keys.s = true;
+          if (k === 'a' || e.key === 'ArrowLeft') this.keys.a = true;
+          if (k === 'd' || e.key === 'ArrowRight') this.keys.d = true;
+          if (k === 'e' && appState.inUniverse && this.nearbyZoneIndex !== -1) {
+            this.zones[this.nearbyZoneIndex].action();
+          }
+          if (e.key === 'Escape') {
+            closeProductModal();
+            closeCartDrawer();
+            closeSearchModal();
+            closeAuthModal();
+            closeProductEditor();
+            if (appState.inUniverse) {
+              navigateTo('marketplace');
+            }
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          const k = e.key.toLowerCase();
+          if (k === 'w' || e.key === 'ArrowUp') this.keys.w = false;
+          if (k === 's' || e.key === 'ArrowDown') this.keys.s = false;
+          if (k === 'a' || e.key === 'ArrowLeft') this.keys.a = false;
+          if (k === 'd' || e.key === 'ArrowRight') this.keys.d = false;
+        });
+
+        // Virtual Mobile Joystick Setup
+        const joyBase = document.getElementById('joystick-base');
+        const joyStick = document.getElementById('joystick-stick');
+        let joyActive = false;
+
+        const updateJoystick = (clientX, clientY) => {
+          const rect = joyBase.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const maxR = rect.width / 2 - 18;
+          let dx = clientX - cx;
+          let dy = clientY - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR) {
+            dx = (dx / dist) * maxR;
+            dy = (dy / dist) * maxR;
+          }
+          joyStick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+          this.joystickVec.x = dx / maxR;
+          this.joystickVec.y = dy / maxR;
+        };
+
+        joyBase.addEventListener('touchstart', (e) => {
+          e.stopPropagation();
+          joyActive = true;
+          updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        joyBase.addEventListener('touchmove', (e) => {
+          e.stopPropagation();
+          if (joyActive) updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        joyBase.addEventListener('touchend', (e) => {
+          e.stopPropagation();
+          joyActive = false;
+          joyStick.style.transform = 'translate(-50%, -50%)';
+          this.joystickVec = { x: 0, y: 0 };
+        });
+      }
+
+      handleCanvasTap(clientX, clientY) {
+        this.pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+        this.pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+        this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+        const hits = this.raycaster.intersectObjects(this.zoneHitMeshes);
+        if (hits.length > 0) {
+          const zIdx = hits[0].object.userData.zoneIndex;
+          warpToZone(zIdx, true);
+        }
+      }
+
+      update(dt, elapsed) {
+        if (this.paused) return;
+
+        // Animate Gateway Rings & Floating Zone Objects
+        if (this.gatewayOuterStar) this.gatewayOuterStar.rotation.z = elapsed * 0.14;
+        if (this.gatewayInnerStar) this.gatewayInnerStar.rotation.z = -elapsed * 0.22;
+        if (this.gatewayRing) this.gatewayRing.rotation.z = elapsed * 0.08;
+        if (this.particles) this.particles.rotation.y = elapsed * 0.018;
+
+        this.animatedObjects.forEach(item => {
+          if (item.rotX) item.mesh.rotation.x += item.rotX * dt;
+          if (item.rotY) item.mesh.rotation.y += item.rotY * dt;
+          if (item.rotZ) item.mesh.rotation.z += item.rotZ * dt;
+          if (item.floatAmp) {
+            item.mesh.position.y = item.baseY + Math.sin(elapsed * 2 + (item.phase || 0)) * item.floatAmp;
+          }
+        });
+
+        // Camera Cinematic Transition vs Free Exploration
+        if (this.isTransitioning && this.transitionGoalPos) {
+          this.camPos.lerp(this.transitionGoalPos, Math.min(1, dt * 3.2));
+          this.camera.position.copy(this.camPos);
+          if (this.transitionGoalLook) {
+            this.camera.lookAt(this.transitionGoalLook);
+          }
+          if (this.camPos.distanceTo(this.transitionGoalPos) < 0.35) {
+            this.isTransitioning = false;
+            if (this.onTransitionComplete) {
+              const cb = this.onTransitionComplete;
+              this.onTransitionComplete = null;
+              cb();
+            }
+          }
+        } else if (!appState.inUniverse) {
+          // Smooth Mouse Parallax on Hero Gateway
+          const targetX = this.mouseParallax.x * 2.2;
+          const targetY = 4.2 - this.mouseParallax.y * 1.1;
+          this.camPos.x += (targetX - this.camPos.x) * dt * 3;
+          this.camPos.y += (targetY - this.camPos.y) * dt * 3;
+          this.camera.position.copy(this.camPos);
+          this.camera.lookAt(0, 4.6, 0);
+        } else {
+          // First-Person Movement (WASD + Mobile Joystick)
+          const moveForward = (this.keys.w ? 1 : 0) - (this.keys.s ? 1 : 0) - this.joystickVec.y;
+          const moveRight = (this.keys.d ? 1 : 0) - (this.keys.a ? 1 : 0) + this.joystickVec.x;
+
+          const speed = 13.5 * dt;
+          const forwardVec = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+          const rightVec = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+
+          this.camPos.addScaledVector(forwardVec, moveForward * speed);
+          this.camPos.addScaledVector(rightVec, moveRight * speed);
+
+          // Clamp within Knowledge City Plaza radius (41 units)
+          const radialDist = Math.hypot(this.camPos.x, this.camPos.z);
+          if (radialDist > 41) {
+            this.camPos.x = (this.camPos.x / radialDist) * 41;
+            this.camPos.z = (this.camPos.z / radialDist) * 41;
+          }
+          this.camPos.y = 3.6;
+
+          this.camera.position.copy(this.camPos);
+          const lookTarget = new THREE.Vector3(
+            this.camPos.x - Math.sin(this.yaw) * Math.cos(this.pitch),
+            this.camPos.y + Math.sin(this.pitch),
+            this.camPos.z - Math.cos(this.yaw) * Math.cos(this.pitch)
+          );
+          this.camera.lookAt(lookTarget);
+
+          // Update Projected 2D HUD Beacons & Proximity Check
+          this.updateZoneHUD();
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      }
+
+      updateZoneHUD() {
+        let closestIdx = -1;
+        let closestDist = 11.5;
+
+        this.zones.forEach((zone, idx) => {
+          const beaconEl = document.getElementById(`beacon-${idx}`);
+          if (!beaconEl) return;
+
+          const worldAnchor = zone.pos.clone().add(new THREE.Vector3(0, 6.8, 0));
+          const dist = this.camPos.distanceTo(zone.pos);
+          if (dist < closestDist) {
+            closestDist = dist;
+            closestIdx = idx;
+          }
+
+          // Project 3D coordinates to 2D viewport
+          const projected = worldAnchor.project(this.camera);
+          if (projected.z > 1) {
+            beaconEl.style.opacity = '0';
+            beaconEl.style.pointerEvents = 'none';
+          } else {
+            const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+            const y = (-(projected.y * 0.5) + 0.5) * window.innerHeight;
+            beaconEl.style.left = `${x}px`;
+            beaconEl.style.top = `${y}px`;
+            beaconEl.style.opacity = dist > 48 ? '0.45' : '1';
+            beaconEl.style.pointerEvents = 'auto';
+          }
+        });
+
+        this.nearbyZoneIndex = closestIdx;
+        const promptEl = document.getElementById('proximity-prompt');
+        if (closestIdx !== -1) {
+          document.getElementById('proximity-zone-name').textContent = `Enter ${this.zones[closestIdx].name}`;
+          promptEl.classList.remove('hidden');
+        } else {
+          promptEl.classList.add('hidden');
+        }
+      }
+
+      animate() {
+        requestAnimationFrame(() => this.animate());
+        const dt = Math.min(this.clock.getDelta(), 0.05);
+        const elapsed = this.clock.getElapsedTime();
+        this.update(dt, elapsed);
+      }
+    }
+
+    /* ==========================================================================
+       10. GLOBAL 3D PORTAL HELPERS & BOOT SEQUENCE
+       ========================================================================== */
+    function enterUniverse() {
+      if (!appState.is3DMode) {
+        toggleRenderMode(true);
+      }
+      navigateTo('explore');
+      if (window.universe3D) {
+        window.universe3D.flyThroughGateway();
+      }
+      showToast('Welcome inside CIC Digital Universe! Explore the 5 Knowledge Zones.', 'cyan');
+    }
+
+    function warpToZone(zoneIndex, openPanelAfter = false) {
+      if (!appState.is3DMode) {
+        const actions = [
+          () => navigateTo('marketplace'),
+          () => navigateTo('marketplace'),
+          () => navigateTo('learning'),
+          () => navigateTo('tadabbur'),
+          () => navigateTo('library')
+        ];
+        actions[zoneIndex]?.();
+        return;
+      }
+      navigateTo('explore');
+      if (window.universe3D) {
+        window.universe3D.flyToZone(zoneIndex, openPanelAfter);
+      }
+    }
+
+    function activateNearbyZone() {
+      if (window.universe3D && window.universe3D.nearbyZoneIndex !== -1) {
+        window.universe3D.zones[window.universe3D.nearbyZoneIndex].action();
+      }
+    }
+
+    // Window Onload Initialization
+    window.onload = function() {
+      lucide.createIcons();
+      updateCartBadge();
+      updateUserUI();
+
+      // Animated Loading Progress Sequence
+      const bar = document.getElementById('loader-bar');
+      const status = document.getElementById('loader-status');
+      const loader = document.getElementById('loading-screen');
+
+      setTimeout(() => { bar.style.width = '45%'; status.textContent = 'Calibrating Holographic Marketplace...'; }, 200);
+      setTimeout(() => { bar.style.width = '85%'; status.textContent = 'Aligning Celestial Knowledge Nodes...'; }, 550);
+
+      try {
+        const canvas = document.getElementById('universe-canvas');
+        window.universe3D = new CICUniverse3D(canvas);
+        window.universe3D.animate();
+      } catch (err) {
+        console.warn('WebGL fallback activated:', err);
+        toggleRenderMode(false);
+      }
+
+      setTimeout(() => {
+        bar.style.width = '100%';
+        setTimeout(() => {
+          loader.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(() => loader.remove(), 700);
+        }, 300);
+      }, 900);
+    };
+  </script>
+</body>
+</html>
